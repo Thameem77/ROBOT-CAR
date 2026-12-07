@@ -390,4 +390,32 @@
     }
     return true;
   }
+  async function runInstruction(item, ownerIndex) {
+    if (state !== 'EXECUTING') return false;
+    if (stepMode) { showToast('STEP MODE — click STEP to advance one command.'); await new Promise((resolve) => { stepResolver = resolve; }); if (state !== 'EXECUTING') return false; }
+    const command = COMMANDS[item.id]; if (!command) return true;
+    if (item.id === 'LOOP') {
+      const inner = item.commands || ['FWD1', 'TURN_R'];
+      for (let repeat = 0; repeat < (item.repeat || 2); repeat++) {
+        const row = elements.queue.children[ownerIndex]; const badge = row?.querySelector('.loop-badge'); if (badge) badge.textContent = `${repeat + 1}/${item.repeat || 2}`;
+        for (const innerId of inner) { const ok = await runInstruction({ id: innerId }, ownerIndex); if (!ok || state !== 'EXECUTING') return false; }
+      }
+      return true;
+    }
+    if (command.type === 'turn') {
+      const next = (robot.orientation + command.amount + 4) % 4; beats++; playTone(260, .15, 'sawtooth'); spawnParticles(robot.x, robot.y + 18, '#7bb7c8', 5);
+      await moveTo(robot.gridX, robot.gridY, next, .22 / speed); robot.orientation = next; renderTelemetry(); return true;
+    }
+    if (command.type === 'wait') { beats++; advanceDrone(); if (level?.rival) rivalIndex = Math.min(rivalIndex + 1, route.length - 1); renderTelemetry(); await wait(500 / speed); return true; }
+    if (command.type === 'boost') {
+      if (!boostCharges) { showToast('No BOOST charge left.'); return false; }
+      boostCharges--; renderTelemetry();
+      for (let step = 0; step < 3; step++) { const ok = await advanceOne(true); if (!ok) return false; spawnParticles(robot.x, robot.y, '#6ae8ee', 5); }
+      playTone(620, .2, 'sawtooth'); return true;
+    }
+    if (command.type === 'move') {
+      for (let step = 0; step < command.steps; step++) { const ok = await advanceOne(); if (!ok) return false; }
+    }
+    return true;
+  }
 })();
