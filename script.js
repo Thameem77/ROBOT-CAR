@@ -458,4 +458,12 @@
   }
   function playNoise() { playTone(90, .32, 'sawtooth'); playTone(55, .4, 'triangle'); }
   function playVictory() { [523, 659, 784, 1047].forEach((note, index) => setTimeout(() => playTone(note, .2, 'sine'), index * 120)); }
+  function toggleEditor(force) {
+    editorOpen = typeof force === 'boolean' ? force : !editorOpen; elements.editor.hidden = !editorOpen; $('#editor-tab').innerHTML = editorOpen ? '▦ <span>CLOSE EDITOR</span>' : '▦ <span>TRACK EDITOR</span>'; render();
+  }
+  function renderPaintPalette() {
+    const tiles = [TILE.ROAD, TILE.WALL, TILE.OIL, TILE.BOOST, TILE.CHECK, TILE.LASER, TILE.START, TILE.FINISH, TILE.VOID];
+    elements.editorPalette.innerHTML = '';
+    tiles.forEach((tile) => { const button = document.createElement('button'); button.className = `paint-button${paintTile === tile ? ' active' : ''}`; button.type = 'button'; button.textContent = TILE_NAMES[tile]; button.title = `Paint ${TILE_NAMES[tile]} tiles`; button.addEventListener('click', () => { paintTile = tile; renderPaintPalette(); }); elements.editorPalette.append(button); });
+  }
 })();
