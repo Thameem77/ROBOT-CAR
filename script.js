@@ -47,4 +47,35 @@
     simulate: $('#simulate-toggle'), editor: $('#editor-tools'), editorPalette: $('#paint-palette'),
     step: $('#step-mode'),
   };
+
+  let levelIndex = 0;
+  let level = null;
+  let map = [];
+  let route = [];
+  let queue = [];
+  let state = 'EDITING';
+  let beats = 0;
+  let pc = -1;
+  let speed = 1;
+  let stepMode = false;
+  let stepResolver = null;
+  let previewPath = false;
+  let editorOpen = false;
+  let paintTile = TILE.ROAD;
+  let hoverCell = null;
+  let shake = 0;
+  let particles = [];
+  let toastTimer = 0;
+  let muted = false;
+  let audioContext = null;
+  let unlocked = 1;
+  let bestScores = {};
+  let boostCharges = 0;
+  let checkpointsPassed = 0;
+  let droneIndex = 0;
+  let droneDirection = -1;
+  let rivalIndex = 0;
+  let animation = null;
+  let lastFrame = 0;
+  const robot = { gridX: 1, gridY: 8, x: (1.5) * TILE_SIZE, y: (8.5) * TILE_SIZE, orientation: 1, rotation: Math.PI / 2 };
 })();
