@@ -267,4 +267,17 @@
       ctx.fillStyle = '#718396'; ctx.globalAlpha = .62; ctx.font = '8px "DM Mono"'; ctx.textAlign = 'left'; ctx.fillText(`${String.fromCharCode(65 + x)}${y + 1}`, px + 4, py + 11); ctx.globalAlpha = 1;
     }
   }
+  function drawRobot() {
+    ctx.save(); ctx.translate(robot.x, robot.y); ctx.rotate(robot.rotation);
+    ctx.shadowColor = '#58e1dc'; ctx.shadowBlur = 16; ctx.fillStyle = '#0a1219'; roundRect(-19, -25, 38, 50, 9); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#171e26'; roundRect(-22, -19, 7, 15, 2); ctx.fill(); roundRect(15, -19, 7, 15, 2); ctx.fill(); roundRect(-22, 5, 7, 15, 2); ctx.fill(); roundRect(15, 5, 7, 15, 2); ctx.fill();
+    const body = ctx.createLinearGradient(-18, -22, 18, 22); body.addColorStop(0, '#9df2e0'); body.addColorStop(.45, '#4ec4c1'); body.addColorStop(1, '#247c8b');
+    ctx.fillStyle = body; roundRect(-16, -24, 32, 48, 8); ctx.fill();
+    ctx.fillStyle = '#173947'; roundRect(-10, -5, 20, 17, 4); ctx.fill();
+    ctx.fillStyle = '#b7ffff'; ctx.beginPath(); ctx.arc(0, 2, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f9e6a3'; ctx.shadowColor = '#ffe39b'; ctx.shadowBlur = 9; ctx.fillRect(-12, -21, 7, 4); ctx.fillRect(5, -21, 7, 4); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#10434b'; ctx.beginPath(); ctx.moveTo(-6, -12); ctx.lineTo(0, -19); ctx.lineTo(6, -12); ctx.fill();
+    ctx.restore();
+  }
+  function roundRect(x, y, width, height, radius) { ctx.beginPath(); ctx.roundRect(x, y, width, height, radius); }
 })();
