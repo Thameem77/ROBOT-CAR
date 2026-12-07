@@ -29,4 +29,22 @@
     // The full campaign array is introduced in phase 22.
     // The full campaign array is introduced in phase 22.
   ];
+  const TUTORIAL_LEVELS = new Set([0, 2, 4, 6]);
+  const TIPS = {
+    0: 'Welcome, driver. Add commands from the toolkit, then run your program. Tip: hover over any command to learn what it does.',
+    2: 'New mechanic — oil slicks slide the car forward one extra tile. Preview your path before deployment.',
+    4: 'New mechanic — collect checkpoints in the order shown before heading to the finish.',
+    6: 'New mechanic — the patrol drone moves once per beat. Try WAIT to alter your timing.'
+  };
+  const $ = (selector) => document.querySelector(selector);
+  const canvas = $('#game-canvas');
+  const ctx = canvas.getContext('2d');
+  const elements = {
+    queue: $('#command-queue'), empty: $('#queue-empty'), palette: $('#command-palette'), queueCount: $('#queue-count'),
+    run: $('#run-button'), reset: $('#reset-button'), state: $('#state-pill'), beat: $('#beat-value'), memory: $('#memory-value'),
+    checkpoint: $('#checkpoint-value'), boost: $('#boost-value'), levelSelect: $('#level-select'), levelName: $('#level-name'), sector: $('#sector-label'),
+    par: $('#par-label'), hint: $('#hint-banner'), hintText: $('#hint-text'), modal: $('#victory-modal'), toast: $('#toast'),
+    simulate: $('#simulate-toggle'), editor: $('#editor-tools'), editorPalette: $('#paint-palette'),
+    step: $('#step-mode'),
+  };
 })();
