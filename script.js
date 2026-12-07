@@ -361,4 +361,33 @@
     droneIndex += droneDirection;
     if (droneIndex <= 0 || droneIndex >= route.length - 1) { droneIndex = Math.max(0, Math.min(route.length - 1, droneIndex)); droneDirection *= -1; }
   }
+  async function advanceOne(skipOil = false) {
+    const delta = DIRS[robot.orientation]; const nx = robot.gridX + delta.x, ny = robot.gridY + delta.y;
+    if (isBlocked(nx, ny)) return crash('Wall or boundary collision.');
+    beats++; advanceDrone(); if (level?.rival) rivalIndex = Math.min(rivalIndex + 1, route.length - 1);
+    if (map[ny][nx] === TILE.LASER && Math.floor(beats / 2) % 2 === 0) return crash('Laser gate active.');
+    await moveTo(nx, ny, robot.orientation, .26 / speed);
+    if (collisionWithDrone()) return crash('Patrol drone collision.');
+    if (level?.rival && rivalIndex >= route.length - 1 && map[robot.gridY][robot.gridX] !== TILE.FINISH) return crash('RACE LOST — the rival reached the finish first.');
+    if (map[ny][nx] === TILE.CHECK) {
+      const next = level.checkpoints?.[checkpointsPassed];
+      if (next && next.x === nx && next.y === ny) { checkpointsPassed++; playTone(820, .12, 'sine'); spawnParticles(robot.x, robot.y, '#f2bd6d', 8); }
+    }
+    if (map[ny][nx] === TILE.OIL && !skipOil) {
+      const sx = robot.gridX + DIRS[robot.orientation].x, sy = robot.gridY + DIRS[robot.orientation].y;
+      if (isBlocked(sx, sy)) return crash('Oil slick slide ended at an obstacle.');
+      beats++; await moveTo(sx, sy, robot.orientation, .19 / speed);
+      if (collisionWithDrone()) return crash('Patrol drone collision during oil slide.');
+    }
+    if (map[robot.gridY][robot.gridX] === TILE.BOOST && !skipOil) {
+      spawnParticles(robot.x, robot.y, '#60e7f2', 10);
+      for (let i = 0; i < 2; i++) { const ok = await advanceOne(true); if (!ok) return false; }
+    }
+    renderTelemetry();
+    if (map[robot.gridY][robot.gridX] === TILE.FINISH) {
+      if (checkpointsPassed < (level.checkpoints?.length || 0)) { showToast('Finish gate locked — collect every checkpoint.'); return true; }
+      finishLevel(); return false;
+    }
+    return true;
+  }
 })();
