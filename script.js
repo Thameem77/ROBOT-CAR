@@ -78,4 +78,15 @@
   let animation = null;
   let lastFrame = 0;
   const robot = { gridX: 1, gridY: 8, x: (1.5) * TILE_SIZE, y: (8.5) * TILE_SIZE, orientation: 1, rotation: Math.PI / 2 };
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('g0274-progress') || '{}');
+      unlocked = Math.max(1, Math.min(LEVELS.length, Number(saved.unlocked) || 1));
+      bestScores = saved.bestScores || {};
+    } catch { unlocked = 1; bestScores = {}; }
+  }
+  function saveProgress() {
+    try { localStorage.setItem('g0274-progress', JSON.stringify({ unlocked, bestScores })); } catch { /* Storage may be disabled. */ }
+  }
 })();
