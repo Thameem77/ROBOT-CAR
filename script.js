@@ -497,4 +497,10 @@
   elements.reset.addEventListener('click', resetGame);
   $('#retry-button').addEventListener('click', () => { resetGame(); $('#victory-modal').hidden = true; });
   $('#next-level-button').addEventListener('click', () => { if (levelIndex < LEVELS.length - 1) { createLevel(levelIndex + 1); $('#victory-modal').hidden = true; } });
+  $('#dismiss-hint').addEventListener('click', () => { elements.hint.hidden = true; });
+  elements.simulate.addEventListener('click', () => { previewPath = !previewPath; elements.simulate.setAttribute('aria-pressed', String(previewPath)); elements.simulate.style.color = previewPath ? 'var(--cyan)' : ''; render(); });
+  $('#editor-tab').addEventListener('click', () => { toggleEditor(); renderPaintPalette(); });
+  $('#editor-tab-close').addEventListener('click', () => toggleEditor(false));
+  $('#save-track').addEventListener('click', saveSandbox);
+  $('#clear-track').addEventListener('click', clearSandbox);
 })();
