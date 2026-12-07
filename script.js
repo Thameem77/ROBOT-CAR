@@ -17,4 +17,16 @@
     BOOST: { label: 'BOOST', glyph: '»', hint: 'Dash three tiles; jump over one oil slick', type: 'boost' },
     LOOP: { label: 'LOOP ×2', glyph: '⟳', hint: 'Repeat the two inner commands twice', type: 'loop', repeat: 2, commands: ['FWD1', 'TURN_R'] }
   };
+  const LEVELS = [
+    { name: 'FIRST IGNITION', par: 10, dirs: 'EENNEENNEE', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R'], hint: 'Program the robot one tile at a time. Turns rotate in place; the car always drives in the direction it faces.' },
+    { name: 'CORNER THEORY', par: 9, dirs: 'EEENNNNEEEE', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R'], hint: 'FWD 2 saves a memory slot when the road ahead is clear. Use the shortest sequence you can.' },
+    // The full campaign array is introduced in phase 22.
+    // The full campaign array is introduced in phase 22.
+    // The full campaign array is introduced in phase 22.
+    // The full campaign array is introduced in phase 22.
+    // The full campaign array is introduced in phase 22.
+    // The full campaign array is introduced in phase 22.
+    // The full campaign array is introduced in phase 22.
+    // The full campaign array is introduced in phase 22.
+  ];
 })();
