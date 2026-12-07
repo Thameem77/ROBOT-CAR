@@ -511,4 +511,12 @@
     showToast(stepMode ? 'STEP mode enabled — run, then click STEP for each command.' : 'STEP mode disabled.');
   });
   $('#sound-toggle').addEventListener('click', (event) => { muted = !muted; event.currentTarget.textContent = muted ? '♫̸' : '♫'; event.currentTarget.setAttribute('aria-label', muted ? 'Enable sound' : 'Mute sound'); if (!muted) playTone(660); });
+  document.addEventListener('keydown', (event) => {
+    if (event.target.matches('input, select, textarea, button')) return;
+    if (event.code === 'Space') { event.preventDefault(); if (state === 'EDITING') runProgram(); else if (state === 'CRASHED' || state === 'FINISHED') resetGame(); }
+    if (event.code === 'Backspace' && state === 'EDITING' && queue.length) { event.preventDefault(); queue.pop(); renderQueue(); renderTelemetry(); }
+    if (event.code === 'Escape' && editorOpen) toggleEditor(false);
+  });
+
+  loadProgress(); populateLevelSelect(); renderPaintPalette(); createLevel(0); requestAnimationFrame(update);
 })();
