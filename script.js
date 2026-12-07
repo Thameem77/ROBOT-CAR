@@ -466,4 +466,29 @@
     elements.editorPalette.innerHTML = '';
     tiles.forEach((tile) => { const button = document.createElement('button'); button.className = `paint-button${paintTile === tile ? ' active' : ''}`; button.type = 'button'; button.textContent = TILE_NAMES[tile]; button.title = `Paint ${TILE_NAMES[tile]} tiles`; button.addEventListener('click', () => { paintTile = tile; renderPaintPalette(); }); elements.editorPalette.append(button); });
   }
+  function paintAt(x, y) {
+    if (!editorOpen || state !== 'EDITING' || !inside(x, y)) return;
+    if (paintTile === TILE.START || paintTile === TILE.FINISH) { const previous = locateTile(paintTile); if (previous) map[previous.y][previous.x] = TILE.ROAD; }
+    map[y][x] = paintTile;
+    if (paintTile === TILE.START) resetRobot();
+    render();
+  }
+  function saveSandbox() {
+    const start = locateTile(TILE.START), finish = locateTile(TILE.FINISH);
+    if (!start || !finish) { showToast('Track needs one START and one FINISH tile.'); return; }
+    const saved = { name: 'SANDBOX TRACK', par: Math.max(1, Number($('#par-input').value) || 12), dirs: 'E', commands: Object.keys(COMMANDS).filter((key) => key !== 'LOOP'), charges: 2, checkpoints: [], map };
+    try { localStorage.setItem('g0274-sandbox', JSON.stringify(saved)); } catch { showToast('Could not save this track in local storage.'); return; }
+    showToast('Sandbox track saved.'); populateLevelSelect(); elements.levelSelect.value = 'sandbox';
+  }
+  function clearSandbox() {
+    map = Array.from({ length: ROWS }, () => Array(COLS).fill(TILE.VOID));
+    for (let x = 1; x < 11; x++) map[8][x] = TILE.ROAD;
+    map[8][1] = TILE.START; map[8][10] = TILE.FINISH; resetRobot(); render();
+  }
+  function canvasCell(event) {
+    const bounds = canvas.getBoundingClientRect(); return { x: Math.floor((event.clientX - bounds.left) * COLS / bounds.width), y: Math.floor((event.clientY - bounds.top) * ROWS / bounds.height) };
+  }
+  canvas.addEventListener('pointermove', (event) => { const cell = canvasCell(event); hoverCell = inside(cell.x, cell.y) ? cell : null; });
+  canvas.addEventListener('pointerleave', () => { hoverCell = null; });
+  canvas.addEventListener('click', (event) => { if (editorOpen) { const cell = canvasCell(event); paintAt(cell.x, cell.y); } });
 })();
