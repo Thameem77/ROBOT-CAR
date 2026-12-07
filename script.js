@@ -127,4 +127,31 @@
     for (let y = 0; y < map.length; y++) for (let x = 0; x < map[y].length; x++) if (map[y][x] === tileId) return { x, y };
     return null;
   }
+  function createLevel(index, custom = false) {
+    stopExecution();
+    levelIndex = index;
+    level = custom ? JSON.parse(localStorage.getItem('g0274-sandbox') || 'null') : LEVELS[index];
+    if (!level) { showToast('No saved sandbox track yet.'); return; }
+    const built = buildMap(level);
+    map = built.grid; route = built.points;
+    level = { ...level, checkpoints: built.checkpoints };
+    if (custom && Array.isArray(level.map)) map = level.map.map((row) => row.slice());
+    queue = []; beats = 0; pc = -1; checkpointsPassed = 0; boostCharges = level.charges || 0; droneIndex = Math.max(0, route.length - 1); rivalIndex = 0; particles = []; state = 'EDITING';
+    resetRobot();
+    $('#level-name').textContent = custom ? 'SANDBOX TRACK' : level.name;
+    $('#sector-label').textContent = custom ? 'CUSTOM' : `${String(index + 1).padStart(2, '0')} / ${String(LEVELS.length).padStart(2, '0')}`;
+    $('#par-label').textContent = `PAR ${level.par}`;
+    renderCommandPalette(); renderQueue(); renderTelemetry(); render();
+    const hint = custom ? 'Sandbox loaded. Paint tiles in the editor, then program and run your custom track.' : TIPS[index];
+    if (TUTORIAL_LEVELS.has(index) || custom) showHint(hint); else elements.hint.hidden = true;
+  }
+  function populateLevelSelect() {
+    elements.levelSelect.innerHTML = '';
+    LEVELS.forEach((item, index) => {
+      const option = document.createElement('option'); option.value = String(index); option.textContent = `${String(index + 1).padStart(2, '0')} · ${item.name}`;
+      option.disabled = index >= unlocked; elements.levelSelect.append(option);
+    });
+    const sandbox = document.createElement('option'); sandbox.value = 'sandbox'; sandbox.textContent = '✳ · SANDBOX TRACK'; elements.levelSelect.append(sandbox);
+    elements.levelSelect.value = String(levelIndex);
+  }
 })();
