@@ -280,4 +280,15 @@
     ctx.restore();
   }
   function roundRect(x, y, width, height, radius) { ctx.beginPath(); ctx.roundRect(x, y, width, height, radius); }
+  function drawDrone() {
+    if (!level?.drone || !route.length) return;
+    const point = route[Math.min(droneIndex, route.length - 1)]; const x = (point.x + .5) * TILE_SIZE; const y = (point.y + .5) * TILE_SIZE;
+    ctx.save(); ctx.translate(x, y); ctx.shadowColor = '#fb6578'; ctx.shadowBlur = 13; ctx.fillStyle = '#e76d78'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ffc1c4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -2, 4, 4); ctx.restore();
+  }
+  function drawRival() {
+    if (!level?.rival || !route.length) return;
+    const point = route[Math.min(rivalIndex, route.length - 1)]; const x = (point.x + .5) * TILE_SIZE; const y = (point.y + .5) * TILE_SIZE;
+    ctx.save(); ctx.translate(x + 13, y + 13); ctx.fillStyle = '#d28aef'; ctx.shadowColor = '#d28aef'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
 })();
