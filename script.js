@@ -503,4 +503,12 @@
   $('#editor-tab-close').addEventListener('click', () => toggleEditor(false));
   $('#save-track').addEventListener('click', saveSandbox);
   $('#clear-track').addEventListener('click', clearSandbox);
+  elements.levelSelect.addEventListener('change', () => { if (elements.levelSelect.value === 'sandbox') { createLevel(levelIndex, true); toggleEditor(true); renderPaintPalette(); } else { toggleEditor(false); createLevel(Number(elements.levelSelect.value)); } });
+  document.querySelectorAll('.speed-button[data-speed]').forEach((button) => button.addEventListener('click', () => { speed = Number(button.dataset.speed); document.querySelectorAll('.speed-button[data-speed]').forEach((item) => item.classList.toggle('active', item === button)); }));
+  elements.step.addEventListener('click', () => {
+    if (stepResolver) { const resume = stepResolver; stepResolver = null; resume(); return; }
+    stepMode = !stepMode; elements.step.classList.toggle('active', stepMode); elements.step.title = stepMode ? 'Step mode is on — click again during a run to advance' : 'Advance one instruction at a time';
+    showToast(stepMode ? 'STEP mode enabled — run, then click STEP for each command.' : 'STEP mode disabled.');
+  });
+  $('#sound-toggle').addEventListener('click', (event) => { muted = !muted; event.currentTarget.textContent = muted ? '♫̸' : '♫'; event.currentTarget.setAttribute('aria-label', muted ? 'Enable sound' : 'Mute sound'); if (!muted) playTone(660); });
 })();
