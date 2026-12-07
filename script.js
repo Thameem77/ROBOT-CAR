@@ -171,4 +171,38 @@
     queue.push({ id, ...(id === 'LOOP' ? { commands: ['FWD1', 'TURN_R'], repeat: 2 } : {}) });
     renderQueue(); renderTelemetry(); playTone(520, .045, 'triangle');
   }
+  function renderQueue() {
+    elements.queue.innerHTML = '';
+    queue.forEach((item, index) => {
+      const command = COMMANDS[item.id]; const row = document.createElement('li'); row.className = 'queue-item'; row.draggable = state === 'EDITING'; row.dataset.index = String(index);
+      if (index === pc && state === 'EXECUTING') row.classList.add('current');
+      if (index === pc && state === 'CRASHED') row.classList.add('failed');
+      const label = item.id === 'LOOP' ? `LOOP ×${item.repeat || 2}` : command.label;
+      row.innerHTML = `<span class="queue-index">${String(index + 1).padStart(2, '0')}</span><span class="queue-glyph">${command.glyph}</span><span class="queue-label">${label}</span>${item.id === 'LOOP' ? '<span class="loop-badge">INNER ×2</span>' : ''}<button class="remove-command" type="button" title="Remove command" aria-label="Remove ${label}">×</button>`;
+      row.querySelector('.remove-command').addEventListener('click', (event) => { event.stopPropagation(); if (state === 'EDITING') { queue.splice(index, 1); renderQueue(); renderTelemetry(); } });
+      row.addEventListener('dragstart', (event) => { if (state !== 'EDITING') return; event.dataTransfer.setData('text/plain', String(index)); row.classList.add('dragging'); });
+      row.addEventListener('dragend', () => row.classList.remove('dragging'));
+      row.addEventListener('dragover', (event) => { event.preventDefault(); row.classList.add('drop-target'); });
+      row.addEventListener('dragleave', () => row.classList.remove('drop-target'));
+      row.addEventListener('drop', (event) => {
+        event.preventDefault(); row.classList.remove('drop-target'); const from = Number(event.dataTransfer.getData('text/plain')); const to = index;
+        if (Number.isInteger(from) && from !== to) { const [moved] = queue.splice(from, 1); queue.splice(to, 0, moved); renderQueue(); }
+      });
+      elements.queue.append(row);
+    });
+    elements.queueCount.textContent = String(queue.length).padStart(2, '0');
+    elements.empty.hidden = queue.length > 0;
+    $('#queue-hint').textContent = queue.length ? 'DRAG TO REORDER' : '10 SLOTS MAX';
+    renderCommandPalette();
+  }
+  function renderTelemetry() {
+    elements.state.textContent = state;
+    elements.state.className = `status-pill ${state.toLowerCase()}`;
+    elements.beat.innerHTML = `${String(beats).padStart(2, '0')} <small>/ ${String(level?.par || 0).padStart(2, '0')}</small>`;
+    elements.memory.innerHTML = `${queue.length} <small>/ 10</small>`;
+    elements.checkpoint.innerHTML = `${checkpointsPassed} <small>/ ${level?.checkpoints?.length || 0}</small>`;
+    elements.boost.innerHTML = `${boostCharges} <small>/ ${level?.charges || 0}</small>`;
+    elements.run.disabled = state === 'EXECUTING';
+    elements.run.innerHTML = state === 'EXECUTING' ? '<span class="run-icon">◌</span><span>RUNNING</span>' : `<span class="run-icon">▶</span><span>${state === 'FINISHED' ? 'COMPLETED' : 'RUN PROGRAM'}</span><kbd>SPACE</kbd>`;
+  }
 })();
