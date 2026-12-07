@@ -6,6 +6,10 @@ A zero-dependency browser puzzle game where you program a small robot to navigat
 
 Open `index.html` in a current desktop or mobile browser. No build step or package installation is required. The Google Fonts link is optional; the game falls back to system fonts if offline.
 
+## Deploy
+
+The GitHub Actions workflow in `.github/workflows/pages.yml` publishes the static site to GitHub Pages whenever changes are pushed to `main`. Enable **Settings → Pages → Build and deployment → GitHub Actions** for the repository if Pages has not been enabled yet. The workflow run reports the published URL after deployment.
+
 ## How to play
 
 1. Choose an unlocked campaign level.
