@@ -451,4 +451,11 @@
     $('#next-level-button').disabled = levelIndex >= LEVELS.length - 1; $('#next-level-button').style.opacity = levelIndex >= LEVELS.length - 1 ? '.45' : '1';
     $('#victory-modal').hidden = false;
   }
+  function showToast(message) { elements.toast.textContent = message; elements.toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => elements.toast.classList.remove('show'), 2600); }
+  function playTone(frequency, duration = .1, type = 'sine') {
+    if (muted) return;
+    try { audioContext ||= new (window.AudioContext || window.webkitAudioContext)(); const oscillator = audioContext.createOscillator(); const gain = audioContext.createGain(); oscillator.type = type; oscillator.frequency.value = frequency; gain.gain.setValueAtTime(.035, audioContext.currentTime); gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration); oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start(); oscillator.stop(audioContext.currentTime + duration); } catch { /* Audio is optional. */ }
+  }
+  function playNoise() { playTone(90, .32, 'sawtooth'); playTone(55, .4, 'triangle'); }
+  function playVictory() { [523, 659, 784, 1047].forEach((note, index) => setTimeout(() => playTone(note, .2, 'sine'), index * 120)); }
 })();
