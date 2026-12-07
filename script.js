@@ -116,4 +116,15 @@
     });
     return { grid, points, checkpoints: checkpointPoints };
   }
+  function inside(x, y) { return x >= 0 && y >= 0 && x < COLS && y < ROWS; }
+  function resetRobot() {
+    const start = locateTile(TILE.START) || { x: 1, y: 8 };
+    robot.gridX = start.x; robot.gridY = start.y; robot.x = (start.x + .5) * TILE_SIZE; robot.y = (start.y + .5) * TILE_SIZE;
+    robot.orientation = level?.startDirection ?? 1; robot.rotation = robot.orientation * Math.PI / 2;
+    animation = null;
+  }
+  function locateTile(tileId) {
+    for (let y = 0; y < map.length; y++) for (let x = 0; x < map[y].length; x++) if (map[y][x] === tileId) return { x, y };
+    return null;
+  }
 })();
