@@ -7,4 +7,14 @@
   const TILE_SIZE = 64;
   const COLS = 12;
   const ROWS = 10;
+  const DIRS = [{ x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
+  const COMMANDS = {
+    FWD1: { label: 'FWD 1', glyph: '↑', hint: 'Move forward one tile', type: 'move', steps: 1 },
+    FWD2: { label: 'FWD 2', glyph: '⇈', hint: 'Move forward two tiles', type: 'move', steps: 2 },
+    TURN_L: { label: 'TURN LEFT', glyph: '↶', hint: 'Rotate 90° counter-clockwise', type: 'turn', amount: -1 },
+    TURN_R: { label: 'TURN RIGHT', glyph: '↷', hint: 'Rotate 90° clockwise', type: 'turn', amount: 1 },
+    WAIT: { label: 'WAIT', glyph: 'Ⅱ', hint: 'Wait one beat; laser gates cycle every two beats', type: 'wait' },
+    BOOST: { label: 'BOOST', glyph: '»', hint: 'Dash three tiles; jump over one oil slick', type: 'boost' },
+    LOOP: { label: 'LOOP ×2', glyph: '⟳', hint: 'Repeat the two inner commands twice', type: 'loop', repeat: 2, commands: ['FWD1', 'TURN_R'] }
+  };
 })();
