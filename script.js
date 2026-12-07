@@ -154,4 +154,21 @@
     const sandbox = document.createElement('option'); sandbox.value = 'sandbox'; sandbox.textContent = '✳ · SANDBOX TRACK'; elements.levelSelect.append(sandbox);
     elements.levelSelect.value = String(levelIndex);
   }
+  function showHint(text) { elements.hintText.textContent = text; elements.hint.hidden = false; }
+  function renderCommandPalette() {
+    elements.palette.innerHTML = '';
+    const available = level?.commands || ['FWD1', 'FWD2', 'TURN_L', 'TURN_R'];
+    available.forEach((id) => {
+      const command = COMMANDS[id]; if (!command) return;
+      const button = document.createElement('button'); button.className = 'command-button'; button.type = 'button'; button.title = command.hint;
+      button.innerHTML = `<span class="command-glyph">${command.glyph}</span><span>${command.label}</span><small>+</small>`;
+      button.disabled = state !== 'EDITING' || queue.length >= 10;
+      button.addEventListener('click', () => addCommand(id)); elements.palette.append(button);
+    });
+  }
+  function addCommand(id) {
+    if (state !== 'EDITING' || queue.length >= 10) { if (queue.length >= 10) showToast('Memory full — 10 blocks maximum.'); return; }
+    queue.push({ id, ...(id === 'LOOP' ? { commands: ['FWD1', 'TURN_R'], repeat: 2 } : {}) });
+    renderQueue(); renderTelemetry(); playTone(520, .045, 'triangle');
+  }
 })();
