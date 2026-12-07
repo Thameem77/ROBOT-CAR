@@ -20,14 +20,14 @@
   const LEVELS = [
     { name: 'FIRST IGNITION', par: 10, dirs: 'EENNEENNEE', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R'], hint: 'Program the robot one tile at a time. Turns rotate in place; the car always drives in the direction it faces.' },
     { name: 'CORNER THEORY', par: 9, dirs: 'EEENNNNEEEE', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R'], hint: 'FWD 2 saves a memory slot when the road ahead is clear. Use the shortest sequence you can.' },
-    // The full campaign array is introduced in phase 22.
-    // The full campaign array is introduced in phase 22.
-    // The full campaign array is introduced in phase 22.
-    // The full campaign array is introduced in phase 22.
-    // The full campaign array is introduced in phase 22.
-    // The full campaign array is introduced in phase 22.
-    // The full campaign array is introduced in phase 22.
-    // The full campaign array is introduced in phase 22.
+    { name: 'SLICK SIGNAL', par: 11, dirs: 'EEEENNNNEEEE', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R'], oil: [4, 7], hint: 'Oil slicks slide the car one extra tile forward after it lands. Check the tile ahead before driving onto one.' },
+    { name: 'BOOST CIRCUIT', par: 9, dirs: 'EEENNEEEENNN', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R', 'BOOST'], oil: [7], boost: [3], charges: 2, hint: 'Boost pads dash two extra tiles. The BOOST command covers three tiles and hops over a single oil tile.' },
+    { name: 'CHECKPOINT RUN', par: 12, dirs: 'EEENNNNEEEENNN', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R', 'WAIT'], checkpoints: [3, 8], hint: 'Drive over every checkpoint in order to unlock the finish. Track your progress in the telemetry panel.' },
+    { name: 'RED LIGHT DISTRICT', par: 13, dirs: 'EEEENNNNEEEENNN', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R', 'WAIT'], checkpoints: [4], lasers: [8], hint: 'Laser gates pulse on for two beats and off for two. WAIT can shift your timing to pass safely.' },
+    { name: 'PATROL ROUTE', par: 14, dirs: 'EEENNNNEEEENNNN', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R', 'WAIT', 'BOOST', 'LOOP'], checkpoints: [3, 9], lasers: [7], drone: true, charges: 1, hint: 'A patrol drone advances along the track each beat. Time your moves to avoid its position.' },
+    { name: 'RIVAL PROTOCOL', par: 13, dirs: 'EEENNNNEEEENNN', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R', 'WAIT', 'BOOST', 'LOOP'], checkpoints: [3], drone: true, rival: true, charges: 2, hint: 'A rival car is racing your program. Cut down your beats with FWD 2, loops, and boost pads.' },
+    { name: 'FULL THROTTLE', par: 14, dirs: 'EEEENNNNEEEENNNN', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R', 'WAIT', 'BOOST', 'LOOP'], oil: [3, 11], boost: [7], checkpoints: [4, 10], lasers: [8], drone: true, rival: true, charges: 2, hint: 'Combine every mechanic: checkpoints, laser timing, oil slides, and boost. One tile at a time.' },
+    { name: 'GAUNTLET', par: 15, dirs: 'EEENNNNEEEENNNN', commands: ['FWD1', 'FWD2', 'TURN_L', 'TURN_R', 'WAIT', 'BOOST', 'LOOP'], oil: [2, 10], boost: [6], checkpoints: [3, 9], lasers: [7, 12], drone: true, rival: true, charges: 2, hint: 'Final test. Plan the whole route, conserve your boost charges, and beat the rival to the finish.' }
   ];
   const TUTORIAL_LEVELS = new Set([0, 2, 4, 6]);
   const TIPS = {
@@ -418,4 +418,21 @@
     }
     return true;
   }
+  async function runProgram() {
+    if (state === 'EXECUTING') return;
+    if (state === 'FINISHED' || state === 'CRASHED') resetGame();
+    if (!queue.length) { showToast('Add a command to your program first.'); return; }
+    if (stepMode) { /* Step mode is retained for manual execution. */ }
+    beats = 0; pc = -1; checkpointsPassed = 0; droneIndex = Math.max(0, route.length - 1); droneDirection = -1; rivalIndex = 0; setState('EXECUTING');
+    for (let index = 0; index < queue.length; index++) {
+      if (state !== 'EXECUTING') return;
+      pc = index; renderQueue();
+      const ok = await runInstruction(queue[index], index);
+      if (!ok || state !== 'EXECUTING') return;
+      if (map[robot.gridY][robot.gridX] === TILE.FINISH && checkpointsPassed >= (level.checkpoints?.length || 0)) { finishLevel(); return; }
+      renderQueue();
+    }
+    if (state === 'EXECUTING') { setState('EDITING'); pc = -1; showToast('Program complete. The finish is still ahead.'); }
+  }
+  function stopExecution() { if (stepResolver) { stepResolver(); stepResolver = null; } if (state === 'EXECUTING') setState('EDITING'); }
 })();
