@@ -221,4 +221,50 @@
     shake = Math.max(0, shake - dt * 30);
     render(); requestAnimationFrame(update);
   }
+  function drawTile(x, y, id, now) {
+    const px = x * TILE_SIZE; const py = y * TILE_SIZE;
+    ctx.fillStyle = id === TILE.VOID ? '#09131f' : id === TILE.WALL ? '#253440' : '#182b3a';
+    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+    if (id !== TILE.VOID && id !== TILE.WALL) {
+      ctx.fillStyle = id === TILE.START ? '#1e4b46' : id === TILE.FINISH ? '#4a3b28' : '#1a2e3d';
+      ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+    }
+    if (id === TILE.WALL) {
+      ctx.fillStyle = '#435261'; ctx.fillRect(px + 5, py + 7, TILE_SIZE - 10, TILE_SIZE - 14);
+      ctx.fillStyle = '#71808d'; ctx.fillRect(px + 9, py + 11, TILE_SIZE - 18, 3);
+      ctx.fillStyle = '#1b2935'; ctx.fillRect(px + 9, py + 18, TILE_SIZE - 18, TILE_SIZE - 29);
+      ctx.fillStyle = '#8b98a3'; ctx.fillRect(px + 12, py + 12, 4, 4); ctx.fillRect(px + TILE_SIZE - 16, py + 12, 4, 4);
+    } else if (id === TILE.START) {
+      ctx.strokeStyle = '#63d8b8'; ctx.lineWidth = 2; ctx.strokeRect(px + 8, py + 8, 48, 48);
+      ctx.fillStyle = '#84ecc7'; ctx.font = 'bold 9px "DM Mono"'; ctx.textAlign = 'center'; ctx.fillText('START', px + 32, py + 17);
+      ctx.fillStyle = '#2c6858'; ctx.fillRect(px + 15, py + 26, 34, 20);
+    } else if (id === TILE.FINISH) {
+      const locked = checkpointsPassed < (level?.checkpoints?.length || 0);
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+        ctx.fillStyle = (i + j) % 2 ? '#0d1923' : locked ? '#a6484e' : '#e5e9e9';
+        ctx.fillRect(px + 9 + i * 6, py + 19 + j * 4, 6, 4);
+      }
+      ctx.fillStyle = locked ? '#ff737b' : '#d4e4ec'; ctx.font = 'bold 8px "DM Mono"'; ctx.textAlign = 'center'; ctx.fillText(locked ? 'LOCKED' : 'GOAL', px + 32, py + 14);
+    } else if (id === TILE.OIL) {
+      ctx.fillStyle = '#281f48'; ctx.beginPath(); ctx.ellipse(px + 32, py + 34, 23 + Math.sin(now / 400) * 1.5, 15, -.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#a27bd2'; ctx.globalAlpha = .45; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px + 32, py + 33, 14, 7, -.2, 0, Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = '#c1a8e8'; ctx.font = '8px "DM Mono"'; ctx.textAlign = 'center'; ctx.fillText('OIL', px + 32, py + 57);
+    } else if (id === TILE.BOOST) {
+      const pulse = .65 + Math.sin(now / 180) * .2; ctx.fillStyle = `rgba(65,226,235,${pulse})`;
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(px + 13 + i * 13, py + 22); ctx.lineTo(px + 20 + i * 13, py + 32); ctx.lineTo(px + 13 + i * 13, py + 42); ctx.lineTo(px + 17 + i * 13, py + 32); ctx.closePath(); ctx.fill(); }
+    } else if (id === TILE.CHECK) {
+      const index = (level?.checkpoints || []).findIndex((point) => point.x === x && point.y === y);
+      const passed = index >= 0 && index < checkpointsPassed;
+      ctx.strokeStyle = passed ? '#9dedb4' : '#f2bd6d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px + 32, py + 32, 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = passed ? '#9dedb4' : '#f2bd6d'; ctx.font = 'bold 11px "DM Mono"'; ctx.textAlign = 'center'; ctx.fillText(String(index + 1), px + 32, py + 36);
+    } else if (id === TILE.LASER) {
+      const active = Math.floor(beats / 2) % 2 === 0;
+      ctx.fillStyle = '#394451'; ctx.fillRect(px + 8, py + 9, 7, 46); ctx.fillRect(px + 49, py + 9, 7, 46);
+      ctx.fillStyle = active ? '#ff5c69' : '#6e4a55'; ctx.shadowColor = '#ff4659'; ctx.shadowBlur = active ? 16 + Math.sin(now / 75) * 5 : 0; ctx.fillRect(px + 15, py + 30, 34, active ? 4 : 2); ctx.shadowBlur = 0;
+    }
+    ctx.strokeStyle = '#324558'; ctx.lineWidth = 1; ctx.strokeRect(px + .5, py + .5, TILE_SIZE - 1, TILE_SIZE - 1);
+    if (id === TILE.ROAD || id === TILE.OIL || id === TILE.BOOST || id === TILE.CHECK || id === TILE.LASER) {
+      ctx.fillStyle = '#718396'; ctx.globalAlpha = .62; ctx.font = '8px "DM Mono"'; ctx.textAlign = 'left'; ctx.fillText(`${String.fromCharCode(65 + x)}${y + 1}`, px + 4, py + 11); ctx.globalAlpha = 1;
+    }
+  }
 })();
