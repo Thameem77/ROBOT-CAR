@@ -89,4 +89,31 @@
   function saveProgress() {
     try { localStorage.setItem('g0274-progress', JSON.stringify({ unlocked, bestScores })); } catch { /* Storage may be disabled. */ }
   }
+  function buildMap(definition) {
+    const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(TILE.VOID));
+    const points = [{ x: 1, y: 8 }];
+    for (const step of definition.dirs) {
+      const direction = step === 'N' ? 0 : step === 'E' ? 1 : step === 'S' ? 2 : 3;
+      const last = points[points.length - 1];
+      points.push({ x: last.x + DIRS[direction].x, y: last.y + DIRS[direction].y });
+    }
+    points.forEach((point) => { if (inside(point.x, point.y)) grid[point.y][point.x] = TILE.ROAD; });
+    const start = points[0]; const finish = points[points.length - 1];
+    grid[start.y][start.x] = TILE.START;
+    grid[finish.y][finish.x] = TILE.FINISH;
+    const apply = (indices, tile) => (indices || []).forEach((index) => {
+      const point = points[Math.min(index, points.length - 2)];
+      if (point && (grid[point.y][point.x] === TILE.ROAD)) grid[point.y][point.x] = tile;
+    });
+    apply(definition.oil, TILE.OIL); apply(definition.boost, TILE.BOOST); apply(definition.lasers, TILE.LASER);
+    const checkpointPoints = (definition.checkpoints || []).map((index) => points[Math.min(index, points.length - 2)]).filter(Boolean);
+    checkpointPoints.forEach((point) => { if (grid[point.y][point.x] === TILE.ROAD) grid[point.y][point.x] = TILE.CHECK; });
+    // Add deterministic bordering walls for a clear, legible road corridor.
+    points.forEach((point, index) => {
+      const next = points[Math.min(index + 1, points.length - 1)];
+      const side = next.x !== point.x ? [{ x: point.x, y: point.y - 1 }, { x: point.x, y: point.y + 1 }] : [{ x: point.x - 1, y: point.y }, { x: point.x + 1, y: point.y }];
+      side.forEach(({ x, y }) => { if (inside(x, y) && grid[y][x] === TILE.VOID) grid[y][x] = TILE.WALL; });
+    });
+    return { grid, points, checkpoints: checkpointPoints };
+  }
 })();
