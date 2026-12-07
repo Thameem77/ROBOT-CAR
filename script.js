@@ -435,4 +435,20 @@
     if (state === 'EXECUTING') { setState('EDITING'); pc = -1; showToast('Program complete. The finish is still ahead.'); }
   }
   function stopExecution() { if (stepResolver) { stepResolver(); stepResolver = null; } if (state === 'EXECUTING') setState('EDITING'); }
+  function resetGame() {
+    stopExecution(); beats = 0; pc = -1; checkpointsPassed = 0; droneIndex = Math.max(0, route.length - 1); droneDirection = -1; rivalIndex = 0; particles = []; boostCharges = level?.charges || 0; resetRobot(); setState('EDITING'); render();
+    $('#victory-modal').hidden = true;
+  }
+  function finishLevel() {
+    if (state !== 'EXECUTING') return;
+    setState('FINISHED'); playVictory(); spawnParticles(robot.x, robot.y, '#ffd27f', 54);
+    const stars = queue.length <= level.par ? 3 : beats <= level.par * 1.5 ? 2 : 1;
+    const old = bestScores[levelIndex] || 0; bestScores[levelIndex] = Math.max(old, stars);
+    unlocked = Math.max(unlocked, Math.min(LEVELS.length, levelIndex + 2)); saveProgress(); populateLevelSelect();
+    $('#victory-beats').textContent = String(beats); $('#victory-blocks').textContent = String(queue.length);
+    $('#victory-copy').textContent = `${stars} star${stars === 1 ? '' : 's'} earned · ${beats <= level.par ? 'Par beaten!' : `Par: ${level.par} beats`}`;
+    $('#star-rating').innerHTML = [0, 1, 2].map((number) => `<span class="${number < stars ? 'earned' : ''}">${number < stars ? '★' : '☆'}</span>`).join('');
+    $('#next-level-button').disabled = levelIndex >= LEVELS.length - 1; $('#next-level-button').style.opacity = levelIndex >= LEVELS.length - 1 ? '.45' : '1';
+    $('#victory-modal').hidden = false;
+  }
 })();
