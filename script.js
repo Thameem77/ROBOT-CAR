@@ -291,4 +291,34 @@
     const point = route[Math.min(rivalIndex, route.length - 1)]; const x = (point.x + .5) * TILE_SIZE; const y = (point.y + .5) * TILE_SIZE;
     ctx.save(); ctx.translate(x + 13, y + 13); ctx.fillStyle = '#d28aef'; ctx.shadowColor = '#d28aef'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
+  function getPreview() {
+    const points = [{ x: robot.gridX, y: robot.gridY }]; let x = robot.gridX, y = robot.gridY, direction = robot.orientation;
+    const simulate = (commands) => {
+      for (const item of commands) {
+        if (item.id === 'LOOP') { for (let n = 0; n < (item.repeat || 2); n++) simulate((item.commands || []).map((id) => ({ id }))); continue; }
+        const command = COMMANDS[item.id]; if (!command) continue;
+        if (command.type === 'turn') { direction = (direction + command.amount + 4) % 4; continue; }
+        const moves = command.type === 'boost' ? 3 : command.type === 'move' ? command.steps : 0;
+        for (let n = 0; n < moves; n++) {
+          const nx = x + DIRS[direction].x, ny = y + DIRS[direction].y;
+          if (!inside(nx, ny) || map[ny][nx] === TILE.WALL || map[ny][nx] === TILE.VOID) return false;
+          x = nx; y = ny; points.push({ x, y });
+          if (map[y][x] === TILE.OIL && command.type !== 'boost') {
+            const sx = x + DIRS[direction].x, sy = y + DIRS[direction].y;
+            if (!inside(sx, sy) || map[sy][sx] === TILE.WALL || map[sy][sx] === TILE.VOID) return false;
+            x = sx; y = sy; points.push({ x, y });
+          }
+        }
+      }
+      return true;
+    };
+    simulate(queue); return points;
+  }
+  function renderPreview() {
+    const points = getPreview(); if (points.length < 2) return;
+    ctx.save(); ctx.strokeStyle = '#65eced'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.globalAlpha = .6; ctx.beginPath();
+    points.forEach((point, index) => { const x = (point.x + .5) * TILE_SIZE, y = (point.y + .5) * TILE_SIZE; if (!index) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
+    for (let i = 1; i < points.length; i++) { const from = points[i - 1], to = points[i]; const x = (from.x + to.x + 1) * TILE_SIZE / 2, y = (from.y + to.y + 1) * TILE_SIZE / 2; ctx.fillStyle = '#8cffff'; ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
 })();
