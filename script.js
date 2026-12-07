@@ -338,4 +338,27 @@
     particles.forEach((particle) => { ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife); ctx.fillStyle = particle.color; ctx.fillRect(particle.x, particle.y, particle.size, particle.size); }); ctx.globalAlpha = 1;
     renderHud(); ctx.restore();
   }
+  function spawnParticles(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) { const angle = Math.random() * Math.PI * 2, velocity = 25 + Math.random() * 110, life = .3 + Math.random() * .65; particles.push({ x, y, vx: Math.cos(angle) * velocity, vy: Math.sin(angle) * velocity, life, maxLife: life, color, size: 2 + Math.random() * 4 }); }
+  }
+  function setState(next) { state = next; renderTelemetry(); renderQueue(); renderCommandPalette(); }
+  function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+  function moveTo(gridX, gridY, orientation, duration) {
+    return new Promise((resolve) => {
+      animation = { fromX: robot.x, fromY: robot.y, toX: (gridX + .5) * TILE_SIZE, toY: (gridY + .5) * TILE_SIZE, fromRotation: robot.rotation, toRotation: orientation * Math.PI / 2, gridX, gridY, orientation, elapsed: 0, duration, resolve };
+    });
+  }
+  function isBlocked(x, y) { return !inside(x, y) || map[y][x] === TILE.WALL || map[y][x] === TILE.VOID; }
+  function crash(reason = 'The robot hit an obstacle.') {
+    shake = 13; spawnParticles(robot.x, robot.y, '#ff6b72', 22); playNoise(); setState('CRASHED'); showToast(`${reason} Reset to try again.`); return false;
+  }
+  function collisionWithDrone() {
+    if (!level?.drone || !route.length) return false;
+    const drone = route[Math.min(droneIndex, route.length - 1)]; return drone.x === robot.gridX && drone.y === robot.gridY;
+  }
+  function advanceDrone() {
+    if (!level?.drone || route.length < 2) return;
+    droneIndex += droneDirection;
+    if (droneIndex <= 0 || droneIndex >= route.length - 1) { droneIndex = Math.max(0, Math.min(route.length - 1, droneIndex)); droneDirection *= -1; }
+  }
 })();
