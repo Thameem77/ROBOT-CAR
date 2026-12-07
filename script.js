@@ -321,4 +321,21 @@
     for (let i = 1; i < points.length; i++) { const from = points[i - 1], to = points[i]; const x = (from.x + to.x + 1) * TILE_SIZE / 2, y = (from.y + to.y + 1) * TILE_SIZE / 2; ctx.fillStyle = '#8cffff'; ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
+  function renderHud() {
+    ctx.fillStyle = '#07111ddb'; ctx.fillRect(0, 0, canvas.width, 32); ctx.strokeStyle = '#284254'; ctx.beginPath(); ctx.moveTo(0, 32); ctx.lineTo(canvas.width, 32); ctx.stroke();
+    ctx.fillStyle = '#85a0b3'; ctx.font = '10px "DM Mono"'; ctx.textAlign = 'left'; ctx.fillText(`LEVEL ${String(levelIndex + 1).padStart(2, '0')}  /  ${level?.name || 'SANDBOX'}`, 13, 20);
+    ctx.textAlign = 'center'; ctx.fillStyle = state === 'CRASHED' ? '#ff7a81' : state === 'FINISHED' ? '#ffd07d' : state === 'EXECUTING' ? '#74e7ea' : '#9dedb4'; ctx.fillText(state, canvas.width / 2, 20);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#93a8b8'; ctx.fillText(`BEAT ${String(beats).padStart(2, '0')}  ·  MEM ${queue.length}/10`, canvas.width - 13, 20);
+  }
+  function render() {
+    const now = performance.now(); ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+    ctx.clearRect(-12, -12, canvas.width + 24, canvas.height + 24);
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) drawTile(x, y, map[y]?.[x] ?? TILE.VOID, now);
+    if (previewPath && state === 'EDITING') renderPreview();
+    if (editorOpen && hoverCell && state === 'EDITING') { ctx.fillStyle = '#67e7eb30'; ctx.strokeStyle = '#67e7eb'; ctx.lineWidth = 2; ctx.fillRect(hoverCell.x * TILE_SIZE, hoverCell.y * TILE_SIZE, TILE_SIZE, TILE_SIZE); ctx.strokeRect(hoverCell.x * TILE_SIZE + 1, hoverCell.y * TILE_SIZE + 1, TILE_SIZE - 2, TILE_SIZE - 2); }
+    drawRival(); drawDrone(); drawRobot();
+    particles.forEach((particle) => { ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife); ctx.fillStyle = particle.color; ctx.fillRect(particle.x, particle.y, particle.size, particle.size); }); ctx.globalAlpha = 1;
+    renderHud(); ctx.restore();
+  }
 })();
