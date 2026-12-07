@@ -491,4 +491,10 @@
   canvas.addEventListener('pointermove', (event) => { const cell = canvasCell(event); hoverCell = inside(cell.x, cell.y) ? cell : null; });
   canvas.addEventListener('pointerleave', () => { hoverCell = null; });
   canvas.addEventListener('click', (event) => { if (editorOpen) { const cell = canvasCell(event); paintAt(cell.x, cell.y); } });
+
+  $('#clear-queue').addEventListener('click', () => { if (state === 'EDITING') { queue = []; pc = -1; renderQueue(); renderTelemetry(); } });
+  elements.run.addEventListener('click', runProgram);
+  elements.reset.addEventListener('click', resetGame);
+  $('#retry-button').addEventListener('click', () => { resetGame(); $('#victory-modal').hidden = true; });
+  $('#next-level-button').addEventListener('click', () => { if (levelIndex < LEVELS.length - 1) { createLevel(levelIndex + 1); $('#victory-modal').hidden = true; } });
 })();
