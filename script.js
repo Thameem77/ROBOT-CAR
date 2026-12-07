@@ -205,4 +205,20 @@
     elements.run.disabled = state === 'EXECUTING';
     elements.run.innerHTML = state === 'EXECUTING' ? '<span class="run-icon">◌</span><span>RUNNING</span>' : `<span class="run-icon">▶</span><span>${state === 'FINISHED' ? 'COMPLETED' : 'RUN PROGRAM'}</span><kbd>SPACE</kbd>`;
   }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function angleLerp(from, to, t) { const delta = ((to - from + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return from + delta * t; }
+  function update(now) {
+    if (!lastFrame) lastFrame = now;
+    const dt = Math.min((now - lastFrame) / 1000, .05); lastFrame = now;
+    if (animation) {
+      animation.elapsed += dt;
+      const t = Math.min(1, animation.elapsed / animation.duration);
+      robot.x = lerp(animation.fromX, animation.toX, t); robot.y = lerp(animation.fromY, animation.toY, t);
+      robot.rotation = angleLerp(animation.fromRotation, animation.toRotation, t);
+      if (t >= 1) { robot.gridX = animation.gridX; robot.gridY = animation.gridY; robot.orientation = animation.orientation; robot.rotation = animation.toRotation; animation.resolve(true); animation = null; }
+    }
+    particles = particles.filter((particle) => { particle.life -= dt; particle.x += particle.vx * dt; particle.y += particle.vy * dt; particle.vy += 20 * dt; return particle.life > 0; });
+    shake = Math.max(0, shake - dt * 30);
+    render(); requestAnimationFrame(update);
+  }
 })();
