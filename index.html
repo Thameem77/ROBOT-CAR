@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robot Car — 2D Racing Environment</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">RC-01</span>
+        <h1 class="brand-title">Robot Car</h1>
+        <span class="brand-sub">2D Canvas Environment</span>
+      </div>
+      <div class="hud-stats">
+        <span class="stat-pill" id="stat-res">1280 × 720</span>
+        <span class="stat-pill" id="stat-fps">-- FPS</span>
+        <button class="btn-control" id="btn-pause" type="button">Pause</button>
+        <button class="btn-control" id="btn-grid" type="button">Grid</button>
+        <button class="btn-control" id="btn-reset" type="button">Reset</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+    </main>
+
+    <footer class="bottom-bar">
+      <span class="hint"><kbd>Space</kbd> Pause / Resume</span>
+      <span class="hint"><kbd>G</kbd> Toggle Grid &amp; Telemetry</span>
+      <span class="hint"><kbd>R</kbd> Reset Car</span>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
