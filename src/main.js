@@ -5,9 +5,91 @@ import { SCREEN } from "./config.js";
 const canvas = document.getElementById("gameCanvas");
 const statRes = document.getElementById("stat-res");
 const statFps = document.getElementById("stat-fps");
+const btnMenu = document.getElementById("btn-menu");
 const btnPause = document.getElementById("btn-pause");
 const btnGrid = document.getElementById("btn-grid");
 const btnReset = document.getElementById("btn-reset");
+
+const menuOverlay = document.getElementById("menuOverlay");
+const instructionsOverlay = document.getElementById("instructionsOverlay");
+const btnPlay = document.getElementById("btn-play");
+const btnInstructions = document.getElementById("btn-instructions");
+const btnCloseInstructions = document.getElementById("btn-close-instructions");
+
+const levelBadge = document.getElementById("levelBadge");
+const levelDiff = document.getElementById("levelDiff");
+const levelName = document.getElementById("levelName");
+const levelLaps = document.getElementById("levelLaps");
+const levelLength = document.getElementById("levelLength");
+const levelTarget = document.getElementById("levelTarget");
+const levelChips = Array.from(document.querySelectorAll(".level-chip"));
+
+const LEVELS = [
+  {
+    badge: "LEVEL 1",
+    difficulty: "ROOKIE",
+    name: "Circuit 01 — Oval Speedway",
+    laps: "3",
+    length: "1.2 km",
+    target: "0:45",
+  },
+  {
+    badge: "LEVEL 2",
+    difficulty: "PRO",
+    name: "Circuit 02 — Apex Run",
+    laps: "5",
+    length: "1.8 km",
+    target: "1:10",
+  },
+  {
+    badge: "LEVEL 3",
+    difficulty: "EXPERT",
+    name: "Circuit 03 — Night Endurance",
+    laps: "8",
+    length: "2.4 km",
+    target: "1:55",
+  },
+];
+
+let selectedLevel = 0;
+
+function selectLevel(index) {
+  selectedLevel = index;
+  const lvl = LEVELS[index];
+  levelBadge.textContent = lvl.badge;
+  levelDiff.textContent = lvl.difficulty;
+  levelName.textContent = lvl.name;
+  levelLaps.textContent = lvl.laps;
+  levelLength.textContent = lvl.length;
+  levelTarget.textContent = lvl.target;
+  levelChips.forEach((chip, i) => {
+    chip.classList.toggle("is-selected", i === index);
+  });
+}
+
+function showMenu() {
+  instructionsOverlay.classList.add("is-hidden");
+  menuOverlay.classList.remove("is-hidden");
+}
+
+function startRace() {
+  instructionsOverlay.classList.add("is-hidden");
+  menuOverlay.classList.add("is-hidden");
+  loop.resetCar();
+  if (loop.state.paused) {
+    loop.togglePause();
+  }
+}
+
+function openInstructions() {
+  instructionsOverlay.classList.remove("is-hidden");
+}
+
+function closeInstructions() {
+  instructionsOverlay.classList.add("is-hidden");
+}
+
+selectLevel(0);
 
 statRes.textContent = `${SCREEN.width} × ${SCREEN.height}`;
 
@@ -21,6 +103,16 @@ const loop = new GameLoop(renderer, {
   },
 });
 
+btnMenu.addEventListener("click", showMenu);
+btnPlay.addEventListener("click", startRace);
+btnInstructions.addEventListener("click", openInstructions);
+btnCloseInstructions.addEventListener("click", closeInstructions);
+levelChips.forEach((chip) => {
+  chip.addEventListener("click", () => {
+    selectLevel(Number(chip.dataset.level));
+  });
+});
+
 btnPause.addEventListener("click", () => loop.togglePause());
 btnGrid.addEventListener("click", () => loop.toggleGrid());
 btnReset.addEventListener("click", () => loop.resetCar());
@@ -28,6 +120,19 @@ btnReset.addEventListener("click", () => loop.resetCar());
 window.addEventListener("resize", () => renderer.resize());
 
 window.addEventListener("keydown", (event) => {
+  if (event.code === "Escape") {
+    if (!instructionsOverlay.classList.contains("is-hidden")) {
+      closeInstructions();
+    } else if (menuOverlay.classList.contains("is-hidden")) {
+      showMenu();
+    }
+    return;
+  }
+
+  if (!menuOverlay.classList.contains("is-hidden")) {
+    return;
+  }
+
   if (event.code === "Space" || event.code === "KeyP") {
     event.preventDefault();
     loop.togglePause();

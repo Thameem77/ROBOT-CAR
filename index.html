@@ -17,6 +17,7 @@
       <div class="hud-stats">
         <span class="stat-pill" id="stat-res">1280 × 720</span>
         <span class="stat-pill" id="stat-fps">-- FPS</span>
+        <button class="btn-control" id="btn-menu" type="button">Menu</button>
         <button class="btn-control" id="btn-pause" type="button">Pause</button>
         <button class="btn-control" id="btn-grid" type="button">Grid</button>
         <button class="btn-control" id="btn-reset" type="button">Reset</button>
@@ -25,6 +26,87 @@
 
     <main class="stage">
       <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <!-- Main Menu Overlay -->
+      <section class="overlay menu-overlay" id="menuOverlay" aria-label="Main Menu">
+        <div class="menu-card">
+          <div class="menu-header">
+            <span class="menu-eyebrow">RC-01 • AUTONOMOUS CIRCUIT</span>
+            <h2 class="menu-title">ROBOT <span>CAR</span></h2>
+            <p class="menu-tagline">Precision racing on a live 2D HTML5 Canvas track</p>
+          </div>
+
+          <div class="level-info" id="levelInfo">
+            <div class="level-header">
+              <span class="level-badge" id="levelBadge">LEVEL 1</span>
+              <span class="level-diff" id="levelDiff">ROOKIE</span>
+            </div>
+            <h3 class="level-name" id="levelName">Circuit 01 — Oval Speedway</h3>
+            <div class="level-stats">
+              <div class="level-stat">
+                <span class="level-stat-label">LAPS</span>
+                <span class="level-stat-value" id="levelLaps">3</span>
+              </div>
+              <div class="level-stat">
+                <span class="level-stat-label">TRACK</span>
+                <span class="level-stat-value" id="levelLength">1.2 km</span>
+              </div>
+              <div class="level-stat">
+                <span class="level-stat-label">TARGET</span>
+                <span class="level-stat-value" id="levelTarget">0:45</span>
+              </div>
+            </div>
+            <div class="level-selector" role="group" aria-label="Select Level">
+              <button class="level-chip is-selected" data-level="0" type="button">01</button>
+              <button class="level-chip" data-level="1" type="button">02</button>
+              <button class="level-chip" data-level="2" type="button">03</button>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button class="btn-primary" id="btn-play" type="button">
+              <span class="btn-icon">▶</span> Play Race
+            </button>
+            <button class="btn-secondary" id="btn-instructions" type="button">
+              Instructions
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions Modal -->
+      <section class="overlay modal-overlay is-hidden" id="instructionsOverlay" aria-label="Instructions">
+        <div class="modal-card">
+          <div class="modal-header">
+            <span class="menu-eyebrow">RACE BRIEFING</span>
+            <h2 class="modal-title">Instructions</h2>
+          </div>
+          <ul class="instructions-list">
+            <li>
+              <span class="inst-key"><kbd>Space</kbd> / <kbd>P</kbd></span>
+              <span>Pause or resume the live race loop at any time.</span>
+            </li>
+            <li>
+              <span class="inst-key"><kbd>G</kbd></span>
+              <span>Toggle the coordinate debug grid over the track.</span>
+            </li>
+            <li>
+              <span class="inst-key"><kbd>R</kbd></span>
+              <span>Reset the Robot Car back to the start/finish line.</span>
+            </li>
+            <li>
+              <span class="inst-key"><kbd>Esc</kbd></span>
+              <span>Return to the Main Menu or close this panel.</span>
+            </li>
+          </ul>
+          <p class="instructions-note">
+            Select a level on the main menu to preview its target time and lap count, then press <strong>Play Race</strong> to start.
+          </p>
+          <div class="modal-actions">
+            <button class="btn-primary" id="btn-close-instructions" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="bottom-bar">
