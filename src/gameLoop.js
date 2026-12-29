@@ -65,19 +65,64 @@ const LEVEL_OBSTACLES = [
     { type: "cone", x: TRACK.centerX + 120, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 16 },
     { type: "cone", x: TRACK.centerX - 120, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 16 },
   ],
-  // Level 2: Moderate obstacle course with cone + barrier + roadblock
+  // Level 2: Moderate obstacle course with moving barrier & spinner
   [
     { type: "cone", x: TRACK.centerX + 160, y: TRACK.centerY + TRACK.curveRadius - 40, radius: 16 },
-    { type: "barrier", x: TRACK.centerX + 240, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 22 },
+    {
+      type: "moving_barrier",
+      baseX: TRACK.centerX + 240,
+      baseY: TRACK.centerY + TRACK.curveRadius,
+      x: TRACK.centerX + 240,
+      y: TRACK.centerY + TRACK.curveRadius,
+      ampY: 42,
+      speed: 1.8,
+      phase: 0,
+      radius: 22,
+    },
     { type: "roadblock", x: TRACK.centerX + 120, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
+    {
+      type: "spinner",
+      x: TRACK.centerX - 160,
+      y: TRACK.centerY - TRACK.curveRadius,
+      angle: 0,
+      rotSpeed: 1.6,
+      radius: 24,
+    },
   ],
-  // Level 3: Full challenge layout
+  // Level 3: Full challenge layout with multiple moving barriers & spinners
   [
     { type: "cone", x: TRACK.centerX + 160, y: TRACK.centerY + TRACK.curveRadius - 40, radius: 16 },
-    { type: "barrier", x: TRACK.centerX + 240, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 22 },
+    {
+      type: "moving_barrier",
+      baseX: TRACK.centerX + 240,
+      baseY: TRACK.centerY + TRACK.curveRadius,
+      x: TRACK.centerX + 240,
+      y: TRACK.centerY + TRACK.curveRadius,
+      ampY: 46,
+      speed: 2.2,
+      phase: 0,
+      radius: 22,
+    },
     { type: "roadblock", x: TRACK.centerX + 120, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
-    { type: "cone", x: TRACK.centerX - 80, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 16 },
-    { type: "barrier", x: TRACK.centerX - 240, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
+    {
+      type: "spinner",
+      x: TRACK.centerX - 80,
+      y: TRACK.centerY - TRACK.curveRadius,
+      angle: 0,
+      rotSpeed: 2.0,
+      radius: 24,
+    },
+    {
+      type: "moving_barrier",
+      baseX: TRACK.centerX - 240,
+      baseY: TRACK.centerY - TRACK.curveRadius,
+      x: TRACK.centerX - 240,
+      y: TRACK.centerY - TRACK.curveRadius,
+      ampY: 46,
+      speed: 2.0,
+      phase: Math.PI,
+      radius: 22,
+    },
   ],
 ];
 
@@ -284,6 +329,15 @@ export class GameLoop {
       this.state.feedback.timer -= dt;
       if (this.state.feedback.timer <= 0) {
         this.state.feedback = null;
+      }
+    }
+
+    // Update predictable moving barriers and rotating obstacles
+    for (const obs of this.state.obstacles) {
+      if (obs.type === "moving_barrier") {
+        obs.y = obs.baseY + Math.sin(this.state.elapsed * obs.speed + obs.phase) * obs.ampY;
+      } else if (obs.type === "spinner") {
+        obs.angle = this.state.elapsed * obs.rotSpeed;
       }
     }
 

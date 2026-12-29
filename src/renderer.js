@@ -319,7 +319,55 @@ export class Renderer {
       ctx.save();
       ctx.translate(obs.x, obs.y);
 
-      if (obs.type === "barrier") {
+      if (obs.type === "moving_barrier") {
+        // Subtle guide rail showing predictable vertical path
+        ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.setLineDash([4, 6]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(obs.baseX, obs.baseY - obs.ampY);
+        ctx.lineTo(obs.baseX, obs.baseY + obs.ampY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.translate(obs.x, obs.y);
+
+        // Moving red/amber barrier
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        this.roundRect(ctx, -22, -8, 46, 20, 4);
+        ctx.fill();
+        ctx.fillStyle = "#f59e0b";
+        this.roundRect(ctx, -22, -10, 44, 18, 4);
+        ctx.fill();
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(-14, -10, 8, 18);
+        ctx.fillRect(4, -10, 8, 18);
+        ctx.strokeStyle = "#f8f9fa";
+        ctx.lineWidth = 1.5;
+        this.roundRect(ctx, -22, -10, 44, 18, 4);
+        ctx.stroke();
+      } else if (obs.type === "spinner") {
+        // Rotating cross-bar obstacle
+        ctx.rotate(obs.angle || 0);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+        ctx.fillRect(-26, -4, 52, 12);
+        ctx.fillRect(-4, -26, 12, 52);
+
+        ctx.fillStyle = "#e63946";
+        this.roundRect(ctx, -26, -5, 52, 10, 4);
+        ctx.fill();
+        this.roundRect(ctx, -5, -26, 10, 52, 4);
+        ctx.fill();
+
+        ctx.fillStyle = "#f8f9fa";
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else if (obs.type === "barrier") {
         // Stationary red-and-white racing barrier
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
         this.roundRect(ctx, -20, -8, 44, 20, 4);
