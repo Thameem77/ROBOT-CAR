@@ -13,6 +13,8 @@ const btnReset = document.getElementById("btn-reset");
 const cmdSequenceEl = document.getElementById("cmdSequence");
 const cmdCountEl = document.getElementById("cmdCount");
 const btnCmdClear = document.getElementById("btn-cmd-clear");
+const btnCmdUndo = document.getElementById("btn-cmd-undo");
+const btnCmdReset = document.getElementById("btn-cmd-reset");
 const btnCmdRun = document.getElementById("btn-cmd-run");
 const cmdButtons = Array.from(document.querySelectorAll(".cmd-btn"));
 
@@ -24,10 +26,19 @@ const CMD_LABELS = {
 };
 
 let programSequence = [];
+let historyStack = [];
 let dragSrcIndex = null;
+
+function saveHistory() {
+  historyStack.push([...programSequence]);
+  if (historyStack.length > 30) {
+    historyStack.shift();
+  }
+}
 
 function moveCommand(fromIdx, toIdx) {
   if (toIdx < 0 || toIdx >= programSequence.length || fromIdx === toIdx) return;
+  saveHistory();
   const [moved] = programSequence.splice(fromIdx, 1);
   programSequence.splice(toIdx, 0, moved);
   renderSequence();
@@ -35,6 +46,7 @@ function moveCommand(fromIdx, toIdx) {
 
 function renderSequence() {
   cmdCountEl.textContent = String(programSequence.length);
+  btnCmdUndo.disabled = historyStack.length === 0;
   cmdSequenceEl.innerHTML = "";
   if (programSequence.length === 0) {
     const empty = document.createElement("li");
@@ -113,6 +125,7 @@ function renderSequence() {
     removeBtn.textContent = "×";
     removeBtn.setAttribute("aria-label", "Remove command");
     removeBtn.addEventListener("click", () => {
+      saveHistory();
       programSequence.splice(idx, 1);
       renderSequence();
     });
@@ -245,21 +258,36 @@ btnReset.addEventListener("click", () => loop.resetCar());
 cmdButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     if (programSequence.length >= 24) return;
+    saveHistory();
     programSequence.push(btn.dataset.cmd);
     renderSequence();
   });
 });
 
 btnCmdClear.addEventListener("click", () => {
+  if (programSequence.length === 0) return;
+  saveHistory();
   programSequence = [];
   renderSequence();
+});
+
+btnCmdUndo.addEventListener("click", () => {
+  if (historyStack.length === 0) return;
+  programSequence = historyStack.pop();
+  renderSequence();
+});
+
+btnCmdReset.addEventListener("click", () => {
+  loop.resetCar();
 });
 
 btnCmdRun.addEventListener("click", () => {
   if (programSequence.length === 0) return;
   if (!menuOverlay.classList.contains("is-hidden")) {
-    startRace();
+    menuOverlay.classList.add("is-hidden");
+    instructionsOverlay.classList.add("is-hidden");
   }
+  loop.resetCar();
   loop.runProgram(programSequence);
 });
 

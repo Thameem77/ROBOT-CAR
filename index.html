@@ -53,7 +53,7 @@
 
         <div class="cmd-seq-header">
           <span>SEQUENCE (<span id="cmdCount">0</span>)</span>
-          <button class="cmd-link" id="btn-cmd-clear" type="button">Clear</button>
+          <button class="cmd-link" id="btn-cmd-clear" type="button">Clear All</button>
         </div>
 
         <ol class="cmd-sequence" id="cmdSequence">
@@ -61,6 +61,10 @@
         </ol>
 
         <div class="cmd-actions">
+          <div class="cmd-action-row">
+            <button class="btn-secondary cmd-sub-btn" id="btn-cmd-undo" type="button" disabled>↶ Undo</button>
+            <button class="btn-secondary cmd-sub-btn" id="btn-cmd-reset" type="button">↺ Reset</button>
+          </div>
           <button class="btn-primary cmd-run" id="btn-cmd-run" type="button">▶ Start Race</button>
         </div>
       </aside>

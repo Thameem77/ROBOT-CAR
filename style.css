@@ -351,6 +351,26 @@ body {
 
 .cmd-actions {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cmd-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cmd-sub-btn {
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.cmd-sub-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .cmd-run {
