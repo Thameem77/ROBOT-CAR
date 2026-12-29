@@ -10,6 +10,64 @@ const btnPause = document.getElementById("btn-pause");
 const btnGrid = document.getElementById("btn-grid");
 const btnReset = document.getElementById("btn-reset");
 
+const cmdSequenceEl = document.getElementById("cmdSequence");
+const cmdCountEl = document.getElementById("cmdCount");
+const btnCmdClear = document.getElementById("btn-cmd-clear");
+const btnCmdRun = document.getElementById("btn-cmd-run");
+const cmdButtons = Array.from(document.querySelectorAll(".cmd-btn"));
+
+const CMD_LABELS = {
+  forward: "↑ Forward",
+  backward: "↓ Backward",
+  left: "↰ Turn Left",
+  right: "↱ Turn Right",
+};
+
+let programSequence = [];
+
+function renderSequence() {
+  cmdCountEl.textContent = String(programSequence.length);
+  cmdSequenceEl.innerHTML = "";
+  if (programSequence.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "cmd-empty";
+    empty.textContent = "Click commands above to build your route.";
+    cmdSequenceEl.appendChild(empty);
+    return;
+  }
+  programSequence.forEach((cmd, idx) => {
+    const li = document.createElement("li");
+    li.className = "cmd-item";
+
+    const label = document.createElement("span");
+    label.className = "cmd-item-label";
+
+    const num = document.createElement("span");
+    num.className = "cmd-item-idx";
+    num.textContent = String(idx + 1).padStart(2, "0");
+
+    const text = document.createElement("span");
+    text.textContent = CMD_LABELS[cmd] || cmd;
+
+    label.appendChild(num);
+    label.appendChild(text);
+
+    const removeBtn = document.createElement("button");
+    removeBtn.className = "cmd-remove";
+    removeBtn.type = "button";
+    removeBtn.textContent = "×";
+    removeBtn.setAttribute("aria-label", "Remove command");
+    removeBtn.addEventListener("click", () => {
+      programSequence.splice(idx, 1);
+      renderSequence();
+    });
+
+    li.appendChild(label);
+    li.appendChild(removeBtn);
+    cmdSequenceEl.appendChild(li);
+  });
+}
+
 const menuOverlay = document.getElementById("menuOverlay");
 const instructionsOverlay = document.getElementById("instructionsOverlay");
 const btnPlay = document.getElementById("btn-play");
@@ -117,6 +175,29 @@ levelChips.forEach((chip) => {
 btnPause.addEventListener("click", () => loop.togglePause());
 btnGrid.addEventListener("click", () => loop.toggleGrid());
 btnReset.addEventListener("click", () => loop.resetCar());
+
+cmdButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (programSequence.length >= 24) return;
+    programSequence.push(btn.dataset.cmd);
+    renderSequence();
+  });
+});
+
+btnCmdClear.addEventListener("click", () => {
+  programSequence = [];
+  renderSequence();
+});
+
+btnCmdRun.addEventListener("click", () => {
+  if (programSequence.length === 0) return;
+  if (!menuOverlay.classList.contains("is-hidden")) {
+    startRace();
+  }
+  loop.runProgram(programSequence);
+});
+
+renderSequence();
 
 window.addEventListener("resize", () => renderer.resize());
 

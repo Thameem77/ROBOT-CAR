@@ -25,7 +25,45 @@
     </header>
 
     <main class="stage">
-      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="1280" height="720"></canvas>
+      </div>
+
+      <!-- Command Programming Panel -->
+      <aside class="cmd-panel" id="cmdPanel" aria-label="Command Programming Panel">
+        <div class="cmd-header">
+          <span class="cmd-eyebrow">PROGRAM</span>
+          <h2 class="cmd-title">Command Queue</h2>
+        </div>
+
+        <div class="cmd-palette">
+          <button class="cmd-btn" data-cmd="forward" type="button" title="Move Forward 1 Cell">
+            <span class="cmd-icon">↑</span> Forward
+          </button>
+          <button class="cmd-btn" data-cmd="backward" type="button" title="Move Backward 1 Cell">
+            <span class="cmd-icon">↓</span> Backward
+          </button>
+          <button class="cmd-btn" data-cmd="left" type="button" title="Turn Left 90°">
+            <span class="cmd-icon">↰</span> Left
+          </button>
+          <button class="cmd-btn" data-cmd="right" type="button" title="Turn Right 90°">
+            <span class="cmd-icon">↱</span> Right
+          </button>
+        </div>
+
+        <div class="cmd-seq-header">
+          <span>SEQUENCE (<span id="cmdCount">0</span>)</span>
+          <button class="cmd-link" id="btn-cmd-clear" type="button">Clear</button>
+        </div>
+
+        <ol class="cmd-sequence" id="cmdSequence">
+          <li class="cmd-empty">Click commands above to build your route.</li>
+        </ol>
+
+        <div class="cmd-actions">
+          <button class="btn-primary cmd-run" id="btn-cmd-run" type="button">▶ Run Program</button>
+        </div>
+      </aside>
 
       <!-- Main Menu Overlay -->
       <section class="overlay menu-overlay" id="menuOverlay" aria-label="Main Menu">

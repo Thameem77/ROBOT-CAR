@@ -106,6 +106,16 @@ export class GameLoop {
     this.resetCar();
   }
 
+  runProgram(commands) {
+    if (!Array.isArray(commands) || commands.length === 0) return;
+    if (this.state.paused) {
+      this.state.paused = false;
+      this.onHudUpdate(this.state);
+    }
+    this.commandQueue.length = 0;
+    commands.forEach((cmd) => this.commandQueue.push(cmd));
+  }
+
   queueCommand(cmd) {
     if (this.state.paused) return;
     if (this.commandQueue.length < 3) {
