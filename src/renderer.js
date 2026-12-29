@@ -174,7 +174,11 @@ export class Renderer {
   }
 
   drawRobotCar(ctx, car, elapsed) {
-    const { length, width, wheelLength, wheelWidth } = CAR_CONFIG;
+    const length = CAR_CONFIG.length + 10; // 64
+    const width = CAR_CONFIG.width + 6;    // 34
+    const halfL = length / 2;
+    const halfW = width / 2;
+    const steer = car.steerAngle || 0;
 
     ctx.save();
     ctx.translate(car.x, car.y);
@@ -182,58 +186,162 @@ export class Renderer {
 
     // Subtle lidar/sensor pulse ring
     const pulse = (elapsed % 1.8) / 1.8;
-    const pulseRadius = 18 + pulse * 36;
+    const pulseRadius = 20 + pulse * 38;
     ctx.beginPath();
     ctx.arc(0, 0, pulseRadius, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(46, 196, 182, ${(1 - pulse) * 0.45})`;
+    ctx.strokeStyle = `rgba(46, 196, 182, ${(1 - pulse) * 0.4})`;
     ctx.lineWidth = 2;
     ctx.stroke();
 
+    // Forward headlight beams (clear front-facing indicator)
+    const beamGrad = ctx.createLinearGradient(halfL - 2, 0, halfL + 75, 0);
+    beamGrad.addColorStop(0, "rgba(255, 243, 176, 0.36)");
+    beamGrad.addColorStop(1, "rgba(255, 243, 176, 0)");
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(halfL - 2, -halfW + 6);
+    ctx.lineTo(halfL + 75, -halfW - 18);
+    ctx.lineTo(halfL + 75, halfW + 18);
+    ctx.lineTo(halfL - 2, halfW - 6);
+    ctx.closePath();
+    ctx.fill();
+
     // Ground shadow
     ctx.fillStyle = COLORS.shadow;
-    this.roundRect(ctx, -length / 2 + 4, -width / 2 + 5, length, width, 8);
+    this.roundRect(ctx, -halfL + 4, -halfW + 5, length, width, 9);
     ctx.fill();
 
-    // Four wheels
-    ctx.fillStyle = COLORS.carWheel;
-    const wx = length / 2 - wheelLength - 6;
-    const wy = width / 2 + 1;
-    ctx.fillRect(wx, -wy - wheelWidth + 3, wheelLength, wheelWidth);
-    ctx.fillRect(wx, wy - 3, wheelLength, wheelWidth);
-    ctx.fillRect(-wx - wheelLength, -wy - wheelWidth + 3, wheelLength, wheelWidth);
-    ctx.fillRect(-wx - wheelLength, wy - 3, wheelLength, wheelWidth);
+    // Wheels (front wheels visibly pivot with steering angle)
+    const wheelL = 14;
+    const wheelW = 7;
+    const drawWheel = (wx, wy, angle = 0) => {
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(angle);
+      ctx.fillStyle = "#11161b";
+      this.roundRect(ctx, -wheelL / 2, -wheelW / 2, wheelL, wheelW, 2);
+      ctx.fill();
+      // Tire tread lines
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-3, -wheelW / 2 + 1);
+      ctx.lineTo(-3, wheelW / 2 - 1);
+      ctx.moveTo(2, -wheelW / 2 + 1);
+      ctx.lineTo(2, wheelW / 2 - 1);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawWheel(halfL - 14, -halfW - 2, steer);
+    drawWheel(halfL - 14, halfW + 2, steer);
+    drawWheel(-halfL + 14, -halfW - 2, 0);
+    drawWheel(-halfL + 14, halfW + 2, 0);
 
-    // Main chassis
+    // Rear twin thruster exhaust glow when accelerating
+    if (car.throttle > 0 && Math.abs(car.speed) > 10) {
+      const flicker = 0.7 + Math.sin(elapsed * 45) * 0.3;
+      ctx.fillStyle = `rgba(46, 196, 182, ${0.65 * flicker})`;
+      ctx.fillRect(-halfL - 9 * flicker, -8, 9 * flicker, 4);
+      ctx.fillRect(-halfL - 9 * flicker, 4, 9 * flicker, 4);
+    }
+
+    // Main tapered robotic chassis body
     ctx.fillStyle = COLORS.carBody;
-    this.roundRect(ctx, -length / 2, -width / 2, length, width, 8);
-    ctx.fill();
-
-    // Racing stripe accent
-    ctx.fillStyle = COLORS.carAccent;
-    ctx.fillRect(-length / 2 + 4, -4, length - 8, 8);
-
-    // Rear spoiler
-    ctx.fillStyle = COLORS.carWheel;
-    ctx.fillRect(-length / 2 - 2, -width / 2 - 2, 7, width + 4);
-
-    // Windshield / cockpit canopy
-    ctx.fillStyle = COLORS.carWindow;
-    this.roundRect(ctx, -6, -width / 2 + 5, 18, width - 10, 4);
-    ctx.fill();
-
-    // Autonomous sensor dome (lidar)
     ctx.beginPath();
-    ctx.arc(-2, 0, 5, 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.carSensor;
+    ctx.moveTo(-halfL + 4, -halfW + 2);
+    ctx.lineTo(halfL - 14, -halfW + 2);
+    ctx.lineTo(halfL + 3, -halfW + 10);
+    ctx.lineTo(halfL + 3, halfW - 10);
+    ctx.lineTo(halfL - 14, halfW - 2);
+    ctx.lineTo(-halfL + 4, halfW - 2);
+    ctx.lineTo(-halfL, halfW - 7);
+    ctx.lineTo(-halfL, -halfW + 7);
+    ctx.closePath();
     ctx.fill();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = "#0f1419";
+    ctx.strokeStyle = "#2b3440";
     ctx.stroke();
 
-    // Headlights
+    // Side robotic intake pods
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(-10, -halfW, 18, 4);
+    ctx.fillRect(-10, halfW - 4, 18, 4);
+
+    // Racing stripe + front-facing chevron arrow
+    ctx.fillStyle = COLORS.carAccent;
+    ctx.fillRect(-halfL + 6, -4, length - 18, 8);
+    ctx.beginPath();
+    ctx.moveTo(halfL - 12, -7);
+    ctx.lineTo(halfL + 1, 0);
+    ctx.lineTo(halfL - 12, 7);
+    ctx.closePath();
+    ctx.fill();
+
+    // Armor panel seam lines
+    ctx.strokeStyle = "rgba(15, 20, 25, 0.28)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(8, -halfW + 5);
+    ctx.lineTo(8, halfW - 5);
+    ctx.moveTo(-14, -halfW + 5);
+    ctx.lineTo(-14, halfW - 5);
+    ctx.stroke();
+
+    // Dark sensor visor / windshield
+    ctx.fillStyle = COLORS.carWindow;
+    this.roundRect(ctx, -4, -halfW + 7, 17, width - 14, 4);
+    ctx.fill();
+
+    // Rotating Lidar dome with sweeping scan line
+    ctx.save();
+    ctx.translate(-3, 0);
+    ctx.beginPath();
+    ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    ctx.strokeStyle = COLORS.carSensor;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const scanAngle = elapsed * 4.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(scanAngle) * 14, Math.sin(scanAngle) * 14);
+    ctx.strokeStyle = "rgba(46, 196, 182, 0.85)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.carSensor;
+    ctx.fill();
+    ctx.restore();
+
+    // Rear spoiler wing with endplates
+    ctx.fillStyle = COLORS.carWheel;
+    ctx.fillRect(-halfL - 3, -halfW - 1, 7, width + 2);
+    ctx.fillStyle = COLORS.carAccent;
+    ctx.fillRect(-halfL - 3, -halfW - 1, 7, 3);
+    ctx.fillRect(-halfL - 3, halfW - 2, 7, 3);
+
+    // Rear brake / tail lights
+    ctx.fillStyle = car.braking ? "#ff2a2a" : "#7f1d1d";
+    ctx.fillRect(-halfL, -halfW + 5, 3, 6);
+    ctx.fillRect(-halfL, halfW - 11, 3, 6);
+
+    // Bright front headlights
     ctx.fillStyle = "#fff3b0";
-    ctx.fillRect(length / 2 - 3, -width / 2 + 4, 3, 5);
-    ctx.fillRect(length / 2 - 3, width / 2 - 9, 3, 5);
+    ctx.fillRect(halfL - 2, -halfW + 9, 4, 4);
+    ctx.fillRect(halfL - 2, halfW - 13, 4, 4);
+
+    // Subtle floating front direction chevron indicator
+    ctx.strokeStyle = "rgba(46, 196, 182, 0.8)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(halfL + 10, -5);
+    ctx.lineTo(halfL + 16, 0);
+    ctx.lineTo(halfL + 10, 5);
+    ctx.stroke();
 
     ctx.restore();
   }

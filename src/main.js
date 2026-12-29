@@ -68,6 +68,7 @@ function selectLevel(index) {
 }
 
 function showMenu() {
+  loop.clearKeys();
   instructionsOverlay.classList.add("is-hidden");
   menuOverlay.classList.remove("is-hidden");
 }
@@ -140,7 +141,26 @@ window.addEventListener("keydown", (event) => {
     loop.toggleGrid();
   } else if (event.code === "KeyR") {
     loop.resetCar();
+  } else {
+    if (
+      event.code.startsWith("Arrow") ||
+      event.code === "KeyW" ||
+      event.code === "KeyA" ||
+      event.code === "KeyS" ||
+      event.code === "KeyD"
+    ) {
+      event.preventDefault();
+    }
+    loop.setKey(event.code, true);
   }
+});
+
+window.addEventListener("keyup", (event) => {
+  loop.setKey(event.code, false);
+});
+
+window.addEventListener("blur", () => {
+  loop.clearKeys();
 });
 
 loop.start();

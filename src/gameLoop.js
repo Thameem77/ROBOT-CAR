@@ -58,22 +58,50 @@ export class GameLoop {
     this.fpsTimer = 0;
     this.frameCount = 0;
 
+    this.keys = new Set();
+
     this.state = {
       paused: false,
       showGrid: false,
       elapsed: 0,
       fps: 60,
-      trackProgress: 0.5, // starts near the start/finish line on the bottom straight
-      car: sampleTrack(0.5),
+      car: {
+        x: TRACK.centerX - 60,
+        y: TRACK.centerY + TRACK.curveRadius,
+        angle: 0,
+        speed: 0,
+        steerAngle: 0,
+        throttle: 0,
+        braking: false,
+      },
     };
 
     // Place car right behind the start/finish line facing forward
     this.resetCar();
   }
 
+  setKey(code, isDown) {
+    if (isDown) {
+      this.keys.add(code);
+    } else {
+      this.keys.delete(code);
+    }
+  }
+
+  clearKeys() {
+    this.keys.clear();
+  }
+
   resetCar() {
-    this.state.trackProgress = 0.45;
-    this.state.car = sampleTrack(this.state.trackProgress);
+    this.state.car = {
+      x: TRACK.centerX - 60,
+      y: TRACK.centerY + TRACK.curveRadius,
+      angle: 0,
+      speed: 0,
+      steerAngle: 0,
+      throttle: 0,
+      braking: false,
+    };
   }
 
   togglePause() {
@@ -123,8 +151,65 @@ export class GameLoop {
     if (this.state.paused) return;
 
     this.state.elapsed += dt;
-    // Gentle autonomous cruise along the track centerline
-    this.state.trackProgress = (this.state.trackProgress + dt * CAR_CONFIG.demoSpeed * 0.25) % 1;
-    this.state.car = sampleTrack(this.state.trackProgress);
+    this.updateCar(dt);
+  }
+
+  updateCar(dt) {
+    const car = this.state.car;
+    const up = this.keys.has("ArrowUp") || this.keys.has("KeyW");
+    const down = this.keys.has("ArrowDown") || this.keys.has("KeyS");
+    const left = this.keys.has("ArrowLeft") || this.keys.has("KeyA");
+    const right = this.keys.has("ArrowRight") || this.keys.has("KeyD");
+
+    const accel = 420;
+    const maxSpeed = 320;
+    const maxReverse = -140;
+    const friction = 2.6;
+    const turnRate = 3.1;
+
+    car.throttle = (up ? 1 : 0) - (down ? 1 : 0);
+    car.braking = down && car.speed > 10;
+
+    if (up) {
+      car.speed += accel * dt;
+    } else if (down) {
+      car.speed -= accel * dt;
+    } else {
+      // Natural rolling friction
+      car.speed -= car.speed * Math.min(friction * dt, 1);
+      if (Math.abs(car.speed) < 2) car.speed = 0;
+    }
+
+    car.speed = Math.max(maxReverse, Math.min(maxSpeed, car.speed));
+
+    const targetSteer = (right ? 1 : 0) - (left ? 1 : 0);
+    car.steerAngle += (targetSteer * 0.45 - car.steerAngle) * Math.min(14 * dt, 1);
+
+    // Steering scales smoothly with speed (and flips in reverse)
+    if (Math.abs(car.speed) > 1) {
+      const speedFactor = Math.min(Math.abs(car.speed) / 90, 1);
+      const dir = car.speed >= 0 ? 1 : -1;
+      car.angle += targetSteer * turnRate * speedFactor * dir * dt;
+    }
+
+    car.x += Math.cos(car.angle) * car.speed * dt;
+    car.y += Math.sin(car.angle) * car.speed * dt;
+
+    // Keep car inside the 1280x720 world bounds
+    const margin = 36;
+    if (car.x < margin) {
+      car.x = margin;
+      car.speed *= 0.4;
+    } else if (car.x > 1280 - margin) {
+      car.x = 1280 - margin;
+      car.speed *= 0.4;
+    }
+    if (car.y < margin) {
+      car.y = margin;
+      car.speed *= 0.4;
+    } else if (car.y > 720 - margin) {
+      car.y = 720 - margin;
+      car.speed *= 0.4;
+    }
   }
 }
