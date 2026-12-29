@@ -44,6 +44,7 @@ export class Renderer {
 
     this.drawBackground(ctx);
     this.drawTrack(ctx);
+    this.drawPlatforms(ctx, state.platforms);
     this.drawCheckpoints(ctx, state.checkpoints, state.nextCheckpoint);
     this.drawStartFinishLine(ctx);
     this.drawStartingGrid(ctx);
@@ -311,6 +312,36 @@ export class Renderer {
     ctx.font = "600 13px ui-monospace, Consolas, monospace";
     ctx.fillText("CIRCUIT 01  •  1280 × 720", TRACK.centerX, TRACK.centerY + 24);
     ctx.restore();
+  }
+
+  drawPlatforms(ctx, platforms = []) {
+    if (!platforms || platforms.length === 0) return;
+    for (const p of platforms) {
+      ctx.save();
+      // Dashed guide zone showing full travel path before programming
+      ctx.strokeStyle = "rgba(46, 196, 182, 0.35)";
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2;
+      this.roundRect(ctx, p.baseX - p.ampX - p.width / 2, p.y - p.height / 2, p.width + p.ampX * 2, p.height, 8);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Moving steel track platform
+      ctx.fillStyle = "rgba(46, 196, 182, 0.2)";
+      this.roundRect(ctx, p.x - p.width / 2, p.y - p.height / 2, p.width, p.height, 8);
+      ctx.fill();
+      ctx.strokeStyle = "#2ec4b6";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Subtle chevron stripes & label
+      ctx.fillStyle = "rgba(46, 196, 182, 0.85)";
+      ctx.font = "700 10px ui-monospace, Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("⇄ SHIFT", p.x, p.y);
+      ctx.restore();
+    }
   }
 
   drawObstacles(ctx, obstacles = []) {

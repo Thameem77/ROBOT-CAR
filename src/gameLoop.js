@@ -176,6 +176,7 @@ export class GameLoop {
         braking: false,
       },
       obstacles: [...LEVEL_OBSTACLES[0]],
+      platforms: [],
       feedback: null, // { label, color, timer, duration }
       trail: [], // recent path points [{ x, y, life }]
     };
@@ -188,6 +189,15 @@ export class GameLoop {
     const idx = Math.max(0, Math.min(LEVEL_OBSTACLES.length - 1, levelIndex));
     this.state.level = idx;
     this.state.obstacles = [...LEVEL_OBSTACLES[idx]];
+    this.state.platforms =
+      idx === 1
+        ? [{ baseX: TRACK.centerX + 40, y: TRACK.centerY + TRACK.curveRadius, x: TRACK.centerX + 40, width: 110, height: 68, ampX: 55, speed: 1.1, phase: 0 }]
+        : idx === 2
+        ? [
+            { baseX: TRACK.centerX + 40, y: TRACK.centerY + TRACK.curveRadius, x: TRACK.centerX + 40, width: 110, height: 68, ampX: 60, speed: 1.3, phase: 0 },
+            { baseX: TRACK.centerX - 40, y: TRACK.centerY - TRACK.curveRadius, x: TRACK.centerX - 40, width: 110, height: 68, ampX: 60, speed: 1.4, phase: Math.PI },
+          ]
+        : [];
     this.resetCar();
   }
 
@@ -332,13 +342,16 @@ export class GameLoop {
       }
     }
 
-    // Update predictable moving barriers and rotating obstacles
+    // Update predictable moving barriers, rotating obstacles, and shifting platforms
     for (const obs of this.state.obstacles) {
       if (obs.type === "moving_barrier") {
         obs.y = obs.baseY + Math.sin(this.state.elapsed * obs.speed + obs.phase) * obs.ampY;
       } else if (obs.type === "spinner") {
         obs.angle = this.state.elapsed * obs.rotSpeed;
       }
+    }
+    for (const plat of this.state.platforms || []) {
+      plat.x = plat.baseX + Math.sin(this.state.elapsed * plat.speed + plat.phase) * plat.ampX;
     }
 
     // Fade trail dots smoothly
