@@ -16,6 +16,45 @@ const btnCmdClear = document.getElementById("btn-cmd-clear");
 const btnCmdUndo = document.getElementById("btn-cmd-undo");
 const btnCmdReset = document.getElementById("btn-cmd-reset");
 const btnCmdRun = document.getElementById("btn-cmd-run");
+const prepTimerEl = document.getElementById("prepTimer");
+const PREP_DURATION = 30;
+let prepRemaining = PREP_DURATION;
+let prepInterval = null;
+
+function stopPrepTimer() {
+  if (prepInterval !== null) {
+    clearInterval(prepInterval);
+    prepInterval = null;
+  }
+}
+
+function updatePrepTimerUI() {
+  if (!prepTimerEl) return;
+  prepTimerEl.textContent = `PREP ${Math.max(0, Math.ceil(prepRemaining))}s`;
+  prepTimerEl.classList.toggle("is-warning", prepRemaining <= 10 && prepRemaining > 5);
+  prepTimerEl.classList.toggle("is-urgent", prepRemaining <= 5);
+}
+
+function startPrepTimer() {
+  stopPrepTimer();
+  prepRemaining = PREP_DURATION;
+  updatePrepTimerUI();
+  prepInterval = setInterval(() => {
+    if (!menuOverlay.classList.contains("is-hidden") || loop.state.paused) return;
+    prepRemaining -= 1;
+    updatePrepTimerUI();
+    if (prepRemaining <= 0) {
+      stopPrepTimer();
+      if (programSequence.length > 0) {
+        loop.resetCar();
+        loop.runProgram(programSequence);
+      } else {
+        showFailModal("Time's Up!", "Preparation time ended before any commands were added. Add commands and retry.");
+      }
+    }
+  }, 1000);
+}
+
 const cmdButtons = Array.from(document.querySelectorAll(".cmd-btn"));
 
 const CMD_LABELS = {
@@ -276,7 +315,10 @@ function startRace() {
     loop.togglePause();
   }
   if (programSequence.length > 0) {
+    stopPrepTimer();
     loop.runProgram(programSequence);
+  } else {
+    startPrepTimer();
   }
 }
 
@@ -430,6 +472,7 @@ btnCmdReset.addEventListener("click", () => {
 
 btnCmdRun.addEventListener("click", () => {
   if (programSequence.length === 0) return;
+  stopPrepTimer();
   if (!menuOverlay.classList.contains("is-hidden")) {
     menuOverlay.classList.add("is-hidden");
     instructionsOverlay.classList.add("is-hidden");
