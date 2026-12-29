@@ -83,6 +83,9 @@ export class GameLoop {
       elapsed: 0,
       fps: 60,
       lap: 1,
+      score: 0,
+      raceStatus: "READY",
+      remainingCommands: 0,
       nextCheckpoint: 0,
       gridSize: GRID_SIZE,
       bumpFlash: false,
@@ -128,6 +131,8 @@ export class GameLoop {
     this.commandQueue.length = 0;
     commands.forEach((cmd, idx) => this.commandQueue.push({ cmd, programIndex: idx }));
     this.state.activeCommandIndex = -1;
+    this.state.remainingCommands = commands.length;
+    this.state.raceStatus = "RUNNING";
     this.onHudUpdate(this.state);
   }
 
@@ -164,6 +169,10 @@ export class GameLoop {
     this.bumpTimer = 0;
     this.state.bumpFlash = false;
     this.state.lap = 1;
+    this.state.score = 0;
+    this.state.elapsed = 0;
+    this.state.raceStatus = "READY";
+    this.state.remainingCommands = 0;
     this.state.nextCheckpoint = 0;
     if (this.state.checkpoints) {
       this.state.checkpoints.forEach((cp) => (cp.passed = false));
@@ -378,6 +387,18 @@ export class GameLoop {
       car.steerAngle *= Math.max(0, 1 - 12 * dt);
     }
 
+    // Keep remainingCommands & raceStatus in sync for the HUD
+    this.state.remainingCommands = this.commandQueue.length + (this.activeAction ? 1 : 0);
+    if (this.state.paused) {
+      this.state.raceStatus = "PAUSED";
+    } else if (this.bumpTimer > 0) {
+      this.state.raceStatus = "COLLISION";
+    } else if (this.activeAction || this.commandQueue.length > 0) {
+      this.state.raceStatus = "RUNNING";
+    } else if (this.state.raceStatus === "RUNNING") {
+      this.state.raceStatus = "IDLE";
+    }
+
     // Checkpoint progression (must be cleared in exact order)
     const nextCp = this.state.checkpoints[this.state.nextCheckpoint];
     if (nextCp) {
@@ -386,6 +407,7 @@ export class GameLoop {
       if (Math.hypot(dx, dy) < nextCp.radius) {
         nextCp.passed = true;
         this.state.nextCheckpoint += 1;
+        this.state.score += 100;
         this.triggerFeedback(`✓ ${nextCp.label}`, "#2ec4b6", 0.85);
       } else {
         // Warn if crossing finish line before clearing all checkpoints
@@ -405,6 +427,7 @@ export class GameLoop {
       const fy = TRACK.centerY + TRACK.curveRadius;
       if (Math.abs(car.x - fx) < 42 && Math.abs(car.y - fy) < TRACK.roadWidth / 2) {
         this.state.lap += 1;
+        this.state.score += 500;
         this.state.nextCheckpoint = 0;
         this.state.checkpoints.forEach((cp) => (cp.passed = false));
         this.triggerFeedback(`LAP ${this.state.lap}!`, "#2ec4b6", 1.1);

@@ -634,27 +634,51 @@ export class Renderer {
   drawCanvasHUD(ctx, state) {
     ctx.save();
     const pad = 16;
-    const w = 248;
+    const w = 520;
     const h = 58;
     ctx.fillStyle = COLORS.hudBg;
     this.roundRect(ctx, pad, pad, w, h, 8);
     ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
 
-    ctx.fillStyle = COLORS.hudMuted;
-    ctx.font = "600 10px ui-monospace, Consolas, monospace";
-    ctx.fillText("STATUS", pad + 12, pad + 19);
-    ctx.fillText("LAP", pad + 106, pad + 19);
-    ctx.fillText("CHECKPT", pad + 162, pad + 19);
+    const status = state.paused ? "PAUSED" : state.raceStatus || "READY";
+    const statusColor =
+      status === "COLLISION"
+        ? "#e63946"
+        : status === "PAUSED"
+        ? "#f4a261"
+        : status === "RUNNING"
+        ? "#2ec4b6"
+        : "#eef2f5";
 
-    ctx.fillStyle = state.paused ? "#f4a261" : "#2ec4b6";
-    ctx.font = "700 13px ui-monospace, Consolas, monospace";
-    ctx.fillText(state.paused ? "PAUSED" : "RUNNING", pad + 12, pad + 39);
+    const mins = Math.floor((state.elapsed || 0) / 60);
+    const secs = Math.floor((state.elapsed || 0) % 60);
+    const tenths = Math.floor(((state.elapsed || 0) * 10) % 10);
+    const timeStr = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
 
-    ctx.fillStyle = COLORS.hudText;
-    ctx.fillText(String(state.lap || 1), pad + 106, pad + 39);
     const totalCp = state.checkpoints ? state.checkpoints.length : 0;
     const clearedCp = state.nextCheckpoint || 0;
-    ctx.fillText(`${clearedCp}/${totalCp}`, pad + 162, pad + 39);
+
+    const cols = [
+      { label: "STATUS", value: status, color: statusColor, x: pad + 14 },
+      { label: "TIME", value: timeStr, color: COLORS.hudText, x: pad + 116 },
+      { label: "CMDS LEFT", value: String(state.remainingCommands || 0), color: COLORS.hudText, x: pad + 216 },
+      { label: "CHECKPT", value: `${clearedCp}/${totalCp}`, color: COLORS.hudText, x: pad + 318 },
+      { label: "SCORE", value: String(state.score || 0), color: "#2ec4b6", x: pad + 412 },
+    ];
+
+    cols.forEach((col) => {
+      ctx.fillStyle = COLORS.hudMuted;
+      ctx.font = "600 10px ui-monospace, Consolas, monospace";
+      ctx.fillText(col.label, col.x, pad + 20);
+
+      ctx.fillStyle = col.color;
+      ctx.font = "700 14px ui-monospace, Consolas, monospace";
+      ctx.fillText(col.value, col.x, pad + 40);
+    });
+
     ctx.restore();
   }
 
