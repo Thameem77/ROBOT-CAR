@@ -38,7 +38,9 @@ export class Renderer {
 
     this.drawBackground(ctx);
     this.drawTrack(ctx);
+    this.drawCheckpoints(ctx, state.checkpoints, state.nextCheckpoint);
     this.drawStartFinishLine(ctx);
+    this.drawStartingGrid(ctx);
     this.drawInfieldDetails(ctx);
     this.drawRobotCar(ctx, state.car, state.elapsed);
 
@@ -136,8 +138,121 @@ export class Renderer {
     ctx.strokeStyle = COLORS.centerLine;
     ctx.stroke();
     ctx.restore();
+    // 6. Subtle racing direction arrows on the straights
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+    const drawArrow = (x, y, dir) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(dir);
+      ctx.beginPath();
+      ctx.moveTo(12, 0);
+      ctx.lineTo(-8, -9);
+      ctx.lineTo(-4, 0);
+      ctx.lineTo(-8, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+    // Bottom straight (left -> right)
+    drawArrow(TRACK.centerX + 180, TRACK.centerY + TRACK.curveRadius - 36, 0);
+    drawArrow(TRACK.centerX + 180, TRACK.centerY + TRACK.curveRadius + 36, 0);
+    // Top straight (right -> left)
+    drawArrow(TRACK.centerX - 180, TRACK.centerY - TRACK.curveRadius - 36, Math.PI);
+    drawArrow(TRACK.centerX - 180, TRACK.centerY - TRACK.curveRadius + 36, Math.PI);
+    ctx.restore();
   }
 
+  drawCheckpoints(ctx, checkpoints = [], nextIndex = 0) {
+    const halfRoad = TRACK.roadWidth / 2 - 6;
+
+    checkpoints.forEach((cp, index) => {
+      const isNext = index === nextIndex;
+      const color = cp.passed
+        ? "rgba(46, 196, 182, 0.85)"
+        : isNext
+        ? "rgba(244, 162, 97, 0.9)"
+        : "rgba(255, 255, 255, 0.35)";
+
+      ctx.save();
+      ctx.translate(cp.x, cp.y);
+
+      // Horizontal gate on left/right curves, vertical gate on top straight
+      if (cp.id === 1 || cp.id === 3) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isNext ? 6 : 4;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(-halfRoad, 0);
+        ctx.lineTo(halfRoad, 0);
+        ctx.stroke();
+
+        // Label badge on the outer side of the gate
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(15, 20, 25, 0.82)";
+        const labelX = cp.id === 1 ? halfRoad + 16 : -halfRoad - 62;
+        this.roundRect(ctx, labelX, -12, 46, 24, 5);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.font = "700 11px ui-monospace, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(cp.label, labelX + 23, 0);
+      } else {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isNext ? 6 : 4;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(0, -halfRoad);
+        ctx.lineTo(0, halfRoad);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(15, 20, 25, 0.82)";
+        this.roundRect(ctx, -23, -halfRoad - 34, 46, 24, 5);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.font = "700 11px ui-monospace, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(cp.label, 0, -halfRoad - 22);
+      }
+
+      ctx.restore();
+    });
+  }
+
+  drawStartingGrid(ctx) {
+    const startX = TRACK.centerX - 75;
+    const centerY = TRACK.centerY + TRACK.curveRadius;
+    const boxW = 74;
+    const boxH = 44;
+
+    ctx.save();
+    // Main player starting slot (P1)
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(startX + boxW / 2 - 14, centerY - boxH / 2);
+    ctx.lineTo(startX + boxW / 2, centerY - boxH / 2);
+    ctx.lineTo(startX + boxW / 2, centerY + boxH / 2);
+    ctx.lineTo(startX + boxW / 2 - 14, centerY + boxH / 2);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.font = "700 10px ui-monospace, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("START", startX - 8, centerY + boxH / 2 + 16);
+    ctx.restore();
+  }
   drawStartFinishLine(ctx) {
     const x = TRACK.centerX;
     const y = TRACK.centerY + TRACK.curveRadius;
@@ -155,6 +270,21 @@ export class Renderer {
         ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
       }
     }
+    ctx.restore();
+
+    // FINISH label badge below the line
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 20, 25, 0.85)";
+    this.roundRect(ctx, x - 34, y + halfRoad + 14, 68, 22, 5);
+    ctx.fill();
+    ctx.strokeStyle = "#f8f9fa";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#f8f9fa";
+    ctx.font = "700 10px ui-monospace, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("FINISH", x, y + halfRoad + 25);
     ctx.restore();
   }
 
@@ -379,7 +509,7 @@ export class Renderer {
   drawCanvasHUD(ctx, state) {
     ctx.save();
     const pad = 16;
-    const w = 188;
+    const w = 248;
     const h = 58;
     ctx.fillStyle = COLORS.hudBg;
     this.roundRect(ctx, pad, pad, w, h, 8);
@@ -388,18 +518,18 @@ export class Renderer {
     ctx.fillStyle = COLORS.hudMuted;
     ctx.font = "600 10px ui-monospace, Consolas, monospace";
     ctx.fillText("STATUS", pad + 12, pad + 19);
+    ctx.fillText("LAP", pad + 106, pad + 19);
+    ctx.fillText("CHECKPT", pad + 162, pad + 19);
 
     ctx.fillStyle = state.paused ? "#f4a261" : "#2ec4b6";
     ctx.font = "700 13px ui-monospace, Consolas, monospace";
     ctx.fillText(state.paused ? "PAUSED" : "RUNNING", pad + 12, pad + 39);
 
-    ctx.fillStyle = COLORS.hudMuted;
-    ctx.font = "600 10px ui-monospace, Consolas, monospace";
-    ctx.fillText("FPS", pad + 116, pad + 19);
-
     ctx.fillStyle = COLORS.hudText;
-    ctx.font = "700 13px ui-monospace, Consolas, monospace";
-    ctx.fillText(String(state.fps), pad + 116, pad + 39);
+    ctx.fillText(String(state.lap || 1), pad + 106, pad + 39);
+    const totalCp = state.checkpoints ? state.checkpoints.length : 0;
+    const clearedCp = state.nextCheckpoint || 0;
+    ctx.fillText(`${clearedCp}/${totalCp}`, pad + 162, pad + 39);
     ctx.restore();
   }
 

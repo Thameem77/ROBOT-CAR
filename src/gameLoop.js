@@ -65,6 +65,13 @@ export class GameLoop {
       showGrid: false,
       elapsed: 0,
       fps: 60,
+      lap: 1,
+      nextCheckpoint: 0,
+      checkpoints: [
+        { id: 1, label: "CP 1", x: TRACK.centerX + TRACK.straightHalfLength + TRACK.curveRadius, y: TRACK.centerY, radius: 85, passed: false },
+        { id: 2, label: "CP 2", x: TRACK.centerX, y: TRACK.centerY - TRACK.curveRadius, radius: 85, passed: false },
+        { id: 3, label: "CP 3", x: TRACK.centerX - TRACK.straightHalfLength - TRACK.curveRadius, y: TRACK.centerY, radius: 85, passed: false },
+      ],
       car: {
         x: TRACK.centerX - 60,
         y: TRACK.centerY + TRACK.curveRadius,
@@ -93,8 +100,13 @@ export class GameLoop {
   }
 
   resetCar() {
+    this.state.lap = 1;
+    this.state.nextCheckpoint = 0;
+    if (this.state.checkpoints) {
+      this.state.checkpoints.forEach((cp) => (cp.passed = false));
+    }
     this.state.car = {
-      x: TRACK.centerX - 60,
+      x: TRACK.centerX - 75,
       y: TRACK.centerY + TRACK.curveRadius,
       angle: 0,
       speed: 0,
@@ -210,6 +222,26 @@ export class GameLoop {
     } else if (car.y > 720 - margin) {
       car.y = 720 - margin;
       car.speed *= 0.4;
+    }
+
+    // Checkpoint progression
+    const nextCp = this.state.checkpoints[this.state.nextCheckpoint];
+    if (nextCp) {
+      const dx = car.x - nextCp.x;
+      const dy = car.y - nextCp.y;
+      if (Math.hypot(dx, dy) < nextCp.radius) {
+        nextCp.passed = true;
+        this.state.nextCheckpoint += 1;
+      }
+    } else {
+      // All checkpoints cleared — check finish line crossing
+      const fx = TRACK.centerX;
+      const fy = TRACK.centerY + TRACK.curveRadius;
+      if (Math.abs(car.x - fx) < 28 && Math.abs(car.y - fy) < TRACK.roadWidth / 2) {
+        this.state.lap += 1;
+        this.state.nextCheckpoint = 0;
+        this.state.checkpoints.forEach((cp) => (cp.passed = false));
+      }
     }
   }
 }
