@@ -346,6 +346,22 @@ export class GameLoop {
       }
     }
 
+    // Enforce level race time limit (Level 1: 60s, Level 2: 70s, Level 3: 115s)
+    const timeLimit = this.state.level === 0 ? 60 : this.state.level === 1 ? 70 : 115;
+    if (this.state.raceStatus === "RUNNING" && this.state.elapsed >= timeLimit) {
+      this.activeAction = null;
+      this.commandQueue.length = 0;
+      this.state.activeCommandIndex = -1;
+      this.state.raceStatus = "TIMEOUT";
+      this.onHudUpdate(this.state);
+      this.triggerFeedback("! TIME", "#e63946", 0.9);
+      this.onLevelFail({
+        reason: "Race Timer Expired!",
+        message: `You ran out of time (${timeLimit}s limit). Optimize your command sequence and try again.`,
+      });
+      return;
+    }
+
     // Update track geometry at predefined 6-second intervals on Level 2 & 3
     if (this.state.level >= 1) {
       const phase = Math.floor(this.state.elapsed / 6) % 2;
