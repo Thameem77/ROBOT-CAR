@@ -86,10 +86,11 @@ const LEVEL_OBSTACLES = [
  * FPS tracking, pause/resume, and smooth grid-based Robot Car movement.
  */
 export class GameLoop {
-  constructor(renderer, { onHudUpdate, onLevelComplete } = {}) {
+  constructor(renderer, { onHudUpdate, onLevelComplete, onLevelFail } = {}) {
     this.renderer = renderer;
     this.onHudUpdate = onHudUpdate || (() => {});
     this.onLevelComplete = onLevelComplete || (() => {});
+    this.onLevelFail = onLevelFail || (() => {});
     this.rafId = null;
     this.lastTime = 0;
     this.fpsTimer = 0;
@@ -344,10 +345,11 @@ export class GameLoop {
           this.state.trail.push({ x: car.x, y: car.y, life: 1.6 });
           this.triggerFeedback(dir > 0 ? "↑ FWD" : "↓ REV", dir > 0 ? "#2ec4b6" : "#f4a261");
         } else {
-          // Invalid collision — stop movement and clear remaining queue
+          // Invalid collision — stop movement, clear queue, and trigger failure
           this.activeAction = null;
           this.commandQueue.length = 0;
           this.state.activeCommandIndex = -1;
+          this.state.raceStatus = "COLLISION";
           this.onHudUpdate(this.state);
           this.bumpTimer = 0.25;
           this.state.bumpFlash = true;
@@ -355,6 +357,12 @@ export class GameLoop {
           car.braking = true;
           car.speed = 0;
           this.triggerFeedback(hitObstacle ? "! HIT" : "! WALL", "#e63946", 0.7);
+          this.onLevelFail({
+            reason: hitObstacle ? "Obstacle Collision!" : "Track Boundary Hit!",
+            message: hitObstacle
+              ? "Your Robot Car collided with an obstacle on the track. Modify your sequence to steer around it."
+              : "Your Robot Car tried to move outside the track boundaries. Adjust your turns and try again.",
+          });
         }
       } else if (cmd === "left" || cmd === "right") {
         const deltaAngle = cmd === "left" ? -Math.PI / 2 : Math.PI / 2;

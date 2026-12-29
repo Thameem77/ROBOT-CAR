@@ -316,6 +316,28 @@ const btnWinNext = document.getElementById("btn-win-next");
 const btnWinReplay = document.getElementById("btn-win-replay");
 const btnWinMenu = document.getElementById("btn-win-menu");
 
+const failOverlay = document.getElementById("failOverlay");
+const failTitle = document.getElementById("failTitle");
+const failMessage = document.getElementById("failMessage");
+const btnFailRetry = document.getElementById("btn-fail-retry");
+const btnFailMenu = document.getElementById("btn-fail-menu");
+
+function showFailModal(title, message) {
+  failTitle.textContent = title;
+  failMessage.textContent = message;
+  failOverlay.classList.remove("is-hidden");
+}
+
+btnFailRetry.addEventListener("click", () => {
+  failOverlay.classList.add("is-hidden");
+  loop.resetCar();
+});
+
+btnFailMenu.addEventListener("click", () => {
+  failOverlay.classList.add("is-hidden");
+  showMenu();
+});
+
 const loop = new GameLoop(renderer, {
   onHudUpdate(state) {
     statFps.textContent = `${state.fps} FPS`;
@@ -337,6 +359,9 @@ const loop = new GameLoop(renderer, {
     winCmds.textContent = String(programSequence.length);
     btnWinNext.textContent = selectedLevel < LEVELS.length - 1 ? "Next Level →" : "Play Again";
     winOverlay.classList.remove("is-hidden");
+  },
+  onLevelFail({ reason, message }) {
+    showFailModal(reason, message);
   },
 });
 

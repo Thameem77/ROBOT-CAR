@@ -188,6 +188,22 @@
           </div>
         </div>
       </section>
+      <!-- Level Failed Modal -->
+      <section class="overlay modal-overlay is-hidden" id="failOverlay" aria-label="Level Failed">
+        <div class="modal-card">
+          <div class="modal-header">
+            <span class="menu-eyebrow" id="failBadge">RACE FAILED</span>
+            <h2 class="modal-title" id="failTitle">Collision Detected!</h2>
+          </div>
+          <p class="tutorial-text" id="failMessage">
+            Your Robot Car hit an obstacle or left the track boundary. Adjust your command sequence and try again.
+          </p>
+          <div class="modal-actions">
+            <button class="btn-primary" id="btn-fail-retry" type="button">↺ Retry Level</button>
+            <button class="btn-secondary" id="btn-fail-menu" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="bottom-bar">
