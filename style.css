@@ -444,8 +444,8 @@ body {
 .menu-card,
 .modal-card {
   width: min(460px, 92%);
-  background: rgba(20, 26, 33, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(20, 26, 33, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-top: 4px solid var(--accent-red);
   border-radius: 14px;
   padding: 28px;
@@ -453,6 +453,60 @@ body {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  animation: cardEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cmd-sequence::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cmd-sequence::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cmd-sequence::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.cmd-sequence::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.cmd-btn:active,
+.btn-control:active,
+.level-chip:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+@media (max-width: 900px) {
+  .stage {
+    flex-direction: column;
+    padding: 10px;
+  }
+
+  .cmd-panel {
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+  }
+
+  .cmd-palette {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .menu-header,
