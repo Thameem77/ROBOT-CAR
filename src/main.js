@@ -311,7 +311,7 @@ const winOverlay = document.getElementById("winOverlay");
 const winBadge = document.getElementById("winBadge");
 const winTime = document.getElementById("winTime");
 const winScore = document.getElementById("winScore");
-const winCmds = document.getElementById("winCmds");
+const winCheckpoints = document.getElementById("winCheckpoints");
 const btnWinNext = document.getElementById("btn-win-next");
 const btnWinReplay = document.getElementById("btn-win-replay");
 const btnWinMenu = document.getElementById("btn-win-menu");
@@ -356,8 +356,14 @@ const loop = new GameLoop(renderer, {
     winBadge.textContent = `LEVEL ${selectedLevel + 1} COMPLETE`;
     winTime.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
     winScore.textContent = String(state.score || 0);
-    winCmds.textContent = String(programSequence.length);
-    btnWinNext.textContent = selectedLevel < LEVELS.length - 1 ? "Next Level →" : "Play Again";
+    const totalCp = state.checkpoints ? state.checkpoints.length : 3;
+    winCheckpoints.textContent = `${totalCp}/${totalCp}`;
+    btnWinNext.textContent =
+      selectedLevel === 0
+        ? "Continue to Level 2 →"
+        : selectedLevel < LEVELS.length - 1
+        ? `Continue to Level ${selectedLevel + 2} →`
+        : "Play Again";
     winOverlay.classList.remove("is-hidden");
   },
   onLevelFail({ reason, message }) {
