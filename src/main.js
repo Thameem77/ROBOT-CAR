@@ -197,6 +197,9 @@ function startRace() {
   if (loop.state.paused) {
     loop.togglePause();
   }
+  if (programSequence.length > 0) {
+    loop.runProgram(programSequence);
+  }
 }
 
 function openInstructions() {
@@ -218,6 +221,10 @@ const loop = new GameLoop(renderer, {
     btnPause.textContent = state.paused ? "Resume" : "Pause";
     btnPause.classList.toggle("is-active", state.paused);
     btnGrid.classList.toggle("is-active", state.showGrid);
+    const items = cmdSequenceEl.querySelectorAll(".cmd-item");
+    items.forEach((el, idx) => {
+      el.classList.toggle("is-active", idx === state.activeCommandIndex);
+    });
   },
 });
 

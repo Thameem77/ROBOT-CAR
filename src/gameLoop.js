@@ -86,6 +86,7 @@ export class GameLoop {
       nextCheckpoint: 0,
       gridSize: GRID_SIZE,
       bumpFlash: false,
+      activeCommandIndex: -1,
       checkpoints: [
         { id: 1, label: "CP 1", x: TRACK.centerX + TRACK.straightHalfLength + TRACK.curveRadius, y: TRACK.centerY, radius: 85, passed: false },
         { id: 2, label: "CP 2", x: TRACK.centerX, y: TRACK.centerY - TRACK.curveRadius, radius: 85, passed: false },
@@ -110,16 +111,18 @@ export class GameLoop {
     if (!Array.isArray(commands) || commands.length === 0) return;
     if (this.state.paused) {
       this.state.paused = false;
-      this.onHudUpdate(this.state);
     }
+    this.activeAction = null;
     this.commandQueue.length = 0;
-    commands.forEach((cmd) => this.commandQueue.push(cmd));
+    commands.forEach((cmd, idx) => this.commandQueue.push({ cmd, programIndex: idx }));
+    this.state.activeCommandIndex = -1;
+    this.onHudUpdate(this.state);
   }
 
   queueCommand(cmd) {
     if (this.state.paused) return;
     if (this.commandQueue.length < 3) {
-      this.commandQueue.push(cmd);
+      this.commandQueue.push({ cmd, programIndex: -1 });
     }
   }
 
@@ -240,7 +243,13 @@ export class GameLoop {
 
     // Start next queued command when idle
     if (!this.activeAction && this.commandQueue.length > 0) {
-      const cmd = this.commandQueue.shift();
+      const entry = this.commandQueue.shift();
+      const cmd = typeof entry === "string" ? entry : entry.cmd;
+      const programIndex = typeof entry === "string" ? -1 : entry.programIndex;
+      if (this.state.activeCommandIndex !== programIndex) {
+        this.state.activeCommandIndex = programIndex;
+        this.onHudUpdate(this.state);
+      }
       const heading = Math.round(car.angle / (Math.PI / 2)) * (Math.PI / 2);
 
       if (cmd === "forward" || cmd === "backward") {
@@ -307,6 +316,10 @@ export class GameLoop {
         car.braking = false;
         car.speed = 0;
         this.activeAction = null;
+        if (this.commandQueue.length === 0 && this.state.activeCommandIndex !== -1) {
+          this.state.activeCommandIndex = -1;
+          this.onHudUpdate(this.state);
+        }
       }
     } else {
       car.steerAngle *= Math.max(0, 1 - 12 * dt);
