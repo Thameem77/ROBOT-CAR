@@ -59,6 +59,27 @@ function isPointOnTrack(x, y) {
   return Math.abs(distFromCenterline - curveRadius) <= halfRoad;
 }
 
+const LEVEL_OBSTACLES = [
+  // Level 1: Beginner-friendly, low-hazard training room (wide open track)
+  [
+    { type: "cone", x: TRACK.centerX + 240, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 16 },
+  ],
+  // Level 2: Moderate obstacle course with cone + barrier + roadblock
+  [
+    { type: "cone", x: TRACK.centerX + 160, y: TRACK.centerY + TRACK.curveRadius - 40, radius: 16 },
+    { type: "barrier", x: TRACK.centerX + 240, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 22 },
+    { type: "roadblock", x: TRACK.centerX + 120, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
+  ],
+  // Level 3: Full challenge layout
+  [
+    { type: "cone", x: TRACK.centerX + 160, y: TRACK.centerY + TRACK.curveRadius - 40, radius: 16 },
+    { type: "barrier", x: TRACK.centerX + 240, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 22 },
+    { type: "roadblock", x: TRACK.centerX + 120, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
+    { type: "cone", x: TRACK.centerX - 80, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 16 },
+    { type: "barrier", x: TRACK.centerX - 240, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
+  ],
+];
+
 /**
  * Core requestAnimationFrame game loop with clamped deltaTime,
  * FPS tracking, pause/resume, and smooth grid-based Robot Car movement.
@@ -105,20 +126,18 @@ export class GameLoop {
         throttle: 0,
         braking: false,
       },
-      obstacles: [
-        // Bottom straight: traffic cone guiding players to switch lanes
-        { type: "cone", x: TRACK.centerX + 160, y: TRACK.centerY + TRACK.curveRadius - 40, radius: 16 },
-        { type: "barrier", x: TRACK.centerX + 240, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 22 },
-        // Top straight: roadblock & cones encouraging S-curve planning
-        { type: "roadblock", x: TRACK.centerX + 120, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
-        { type: "cone", x: TRACK.centerX - 80, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 16 },
-        { type: "barrier", x: TRACK.centerX - 240, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
-      ],
+      obstacles: [...LEVEL_OBSTACLES[0]],
       feedback: null, // { label, color, timer, duration }
       trail: [], // recent path points [{ x, y, life }]
     };
 
     // Place car on the starting grid cell facing east (0 rad)
+    this.resetCar();
+  }
+
+  setLevel(levelIndex) {
+    const idx = Math.max(0, Math.min(LEVEL_OBSTACLES.length - 1, levelIndex));
+    this.state.obstacles = [...LEVEL_OBSTACLES[idx]];
     this.resetCar();
   }
 

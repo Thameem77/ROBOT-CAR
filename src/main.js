@@ -195,6 +195,9 @@ function selectLevel(index) {
   levelChips.forEach((chip, i) => {
     chip.classList.toggle("is-selected", i === index);
   });
+  if (typeof loop !== "undefined") {
+    loop.setLevel(index);
+  }
 }
 
 function showMenu() {
