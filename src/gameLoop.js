@@ -98,9 +98,12 @@ export class GameLoop {
         angle: 0,
         speed: 0,
         steerAngle: 0,
+        wheelSpin: 0,
         throttle: 0,
         braking: false,
       },
+      feedback: null, // { label, color, timer, duration }
+      trail: [], // recent path points [{ x, y, life }]
     };
 
     // Place car on the starting grid cell facing east (0 rad)
@@ -165,9 +168,16 @@ export class GameLoop {
       angle: 0,
       speed: 0,
       steerAngle: 0,
+      wheelSpin: 0,
       throttle: 0,
       braking: false,
     };
+    this.state.feedback = null;
+    this.state.trail = [];
+  }
+
+  triggerFeedback(label, color = "#2ec4b6", duration = 0.55) {
+    this.state.feedback = { label, color, timer: duration, duration };
   }
 
   togglePause() {
@@ -228,6 +238,23 @@ export class GameLoop {
       this.state.bumpFlash = this.bumpTimer > 0;
     }
 
+    if (this.state.feedback) {
+      this.state.feedback.timer -= dt;
+      if (this.state.feedback.timer <= 0) {
+        this.state.feedback = null;
+      }
+    }
+
+    // Fade trail dots smoothly
+    if (this.state.trail.length > 0) {
+      for (let i = this.state.trail.length - 1; i >= 0; i--) {
+        this.state.trail[i].life -= dt;
+        if (this.state.trail[i].life <= 0) {
+          this.state.trail.splice(i, 1);
+        }
+      }
+    }
+
     // If holding a movement key and idle, queue the next grid step smoothly
     if (!this.activeAction && this.commandQueue.length === 0) {
       if (this.keys.has("ArrowUp") || this.keys.has("KeyW")) {
@@ -270,6 +297,8 @@ export class GameLoop {
           car.throttle = dir;
           car.braking = dir < 0;
           car.speed = dir * 180;
+          this.state.trail.push({ x: car.x, y: car.y, life: 1.6 });
+          this.triggerFeedback(dir > 0 ? "↑ FWD" : "↓ REV", dir > 0 ? "#2ec4b6" : "#f4a261");
         } else {
           // Blocked by track boundary — flash indicator
           this.bumpTimer = 0.22;
@@ -277,6 +306,7 @@ export class GameLoop {
           car.throttle = 0;
           car.braking = true;
           car.speed = 0;
+          this.triggerFeedback("! WALL", "#e63946", 0.65);
         }
       } else if (cmd === "left" || cmd === "right") {
         const deltaAngle = cmd === "left" ? -Math.PI / 2 : Math.PI / 2;
@@ -287,6 +317,7 @@ export class GameLoop {
           elapsed: 0,
         };
         car.steerAngle = cmd === "left" ? -0.45 : 0.45;
+        this.triggerFeedback(cmd === "left" ? "↰ LEFT" : "↱ RIGHT", cmd === "left" ? "#a78bfa" : "#e63946");
       }
     }
 
@@ -298,10 +329,14 @@ export class GameLoop {
       const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
       if (this.activeAction.type === "move") {
+        const prevX = car.x;
+        const prevY = car.y;
         car.x = this.activeAction.startX + (this.activeAction.targetX - this.activeAction.startX) * ease;
         car.y = this.activeAction.startY + (this.activeAction.targetY - this.activeAction.startY) * ease;
+        car.wheelSpin += Math.hypot(car.x - prevX, car.y - prevY) * this.activeAction.dir * 0.45;
       } else {
         car.angle = this.activeAction.startAngle + (this.activeAction.targetAngle - this.activeAction.startAngle) * ease;
+        car.wheelSpin += dt * 4;
       }
 
       if (t >= 1) {

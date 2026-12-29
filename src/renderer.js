@@ -42,7 +42,9 @@ export class Renderer {
     this.drawStartFinishLine(ctx);
     this.drawStartingGrid(ctx);
     this.drawInfieldDetails(ctx);
+    this.drawTrail(ctx, state.trail);
     this.drawRobotCar(ctx, state.car, state.elapsed);
+    this.drawCommandFeedback(ctx, state.car, state.feedback);
 
     if (state.showGrid) {
       this.drawDebugGrid(ctx);
@@ -303,6 +305,52 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawTrail(ctx, trail = []) {
+    if (!trail || trail.length === 0) return;
+    ctx.save();
+    for (const pt of trail) {
+      const alpha = Math.max(0, Math.min(1, pt.life / 1.6));
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4 + (1 - alpha) * 3, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(46, 196, 182, ${alpha * 0.45})`;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  drawCommandFeedback(ctx, car, feedback) {
+    if (!feedback) return;
+    const progress = 1 - feedback.timer / feedback.duration;
+    const alpha = Math.max(0, 1 - progress * progress);
+
+    ctx.save();
+    // Expanding ground ring around the car
+    const ringR = 26 + progress * 34;
+    ctx.beginPath();
+    ctx.arc(car.x, car.y, ringR, 0, Math.PI * 2);
+    ctx.strokeStyle = feedback.color;
+    ctx.globalAlpha = alpha * 0.7;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Floating command badge rising smoothly above the car
+    const yOffset = -44 - progress * 18;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "rgba(15, 20, 25, 0.88)";
+    this.roundRect(ctx, car.x - 32, car.y + yOffset - 11, 64, 22, 6);
+    ctx.fill();
+    ctx.strokeStyle = feedback.color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = feedback.color;
+    ctx.font = "700 11px ui-monospace, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(feedback.label, car.x, car.y + yOffset);
+    ctx.restore();
+  }
+
   drawRobotCar(ctx, car, elapsed) {
     const length = CAR_CONFIG.length + 10; // 64
     const width = CAR_CONFIG.width + 6;    // 34
@@ -351,15 +399,16 @@ export class Renderer {
       ctx.fillStyle = "#11161b";
       this.roundRect(ctx, -wheelL / 2, -wheelW / 2, wheelL, wheelW, 2);
       ctx.fill();
-      // Tire tread lines
-      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      // Animated tire tread lines driven by wheelSpin
+      const spinOffset = ((car.wheelSpin || 0) % 6 + 6) % 6;
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(-3, -wheelW / 2 + 1);
-      ctx.lineTo(-3, wheelW / 2 - 1);
-      ctx.moveTo(2, -wheelW / 2 + 1);
-      ctx.lineTo(2, wheelW / 2 - 1);
-      ctx.stroke();
+      for (let tx = -wheelL / 2 + spinOffset; tx < wheelL / 2; tx += 6) {
+        ctx.beginPath();
+        ctx.moveTo(tx, -wheelW / 2 + 1);
+        ctx.lineTo(tx, wheelW / 2 - 1);
+        ctx.stroke();
+      }
       ctx.restore();
     };
     drawWheel(halfL - 14, -halfW - 2, steer);
