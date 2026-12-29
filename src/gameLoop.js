@@ -102,6 +102,11 @@ export class GameLoop {
         throttle: 0,
         braking: false,
       },
+      obstacles: [
+        { x: TRACK.centerX + 160, y: TRACK.centerY + TRACK.curveRadius - 40, radius: 16 },
+        { x: TRACK.centerX - 160, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 16 },
+        { x: TRACK.centerX + 120, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 16 },
+      ],
       feedback: null, // { label, color, timer, duration }
       trail: [], // recent path points [{ x, y, life }]
     };
@@ -284,7 +289,12 @@ export class GameLoop {
         const targetX = Math.round((car.x + Math.cos(heading) * GRID_SIZE * dir) / GRID_SIZE) * GRID_SIZE;
         const targetY = Math.round((car.y + Math.sin(heading) * GRID_SIZE * dir) / GRID_SIZE) * GRID_SIZE;
 
-        if (isPointOnTrack(targetX, targetY)) {
+        const hitObstacle = this.state.obstacles.some((obs) => {
+          const dist = Math.hypot(targetX - obs.x, targetY - obs.y);
+          return dist < obs.radius + 20; // sprite collision radius
+        });
+
+        if (isPointOnTrack(targetX, targetY) && !hitObstacle) {
           this.activeAction = {
             type: "move",
             dir,
@@ -300,13 +310,17 @@ export class GameLoop {
           this.state.trail.push({ x: car.x, y: car.y, life: 1.6 });
           this.triggerFeedback(dir > 0 ? "↑ FWD" : "↓ REV", dir > 0 ? "#2ec4b6" : "#f4a261");
         } else {
-          // Blocked by track boundary — flash indicator
-          this.bumpTimer = 0.22;
+          // Invalid collision — stop movement and clear remaining queue
+          this.activeAction = null;
+          this.commandQueue.length = 0;
+          this.state.activeCommandIndex = -1;
+          this.onHudUpdate(this.state);
+          this.bumpTimer = 0.25;
           this.state.bumpFlash = true;
           car.throttle = 0;
           car.braking = true;
           car.speed = 0;
-          this.triggerFeedback("! WALL", "#e63946", 0.65);
+          this.triggerFeedback(hitObstacle ? "! HIT" : "! WALL", "#e63946", 0.7);
         }
       } else if (cmd === "left" || cmd === "right") {
         const deltaAngle = cmd === "left" ? -Math.PI / 2 : Math.PI / 2;

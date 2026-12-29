@@ -42,6 +42,7 @@ export class Renderer {
     this.drawStartFinishLine(ctx);
     this.drawStartingGrid(ctx);
     this.drawInfieldDetails(ctx);
+    this.drawObstacles(ctx, state.obstacles);
     this.drawTrail(ctx, state.trail);
     this.drawRobotCar(ctx, state.car, state.elapsed);
     this.drawCommandFeedback(ctx, state.car, state.feedback);
@@ -303,6 +304,46 @@ export class Renderer {
     ctx.font = "600 13px ui-monospace, Consolas, monospace";
     ctx.fillText("CIRCUIT 01  •  1280 × 720", TRACK.centerX, TRACK.centerY + 24);
     ctx.restore();
+  }
+
+  drawObstacles(ctx, obstacles = []) {
+    if (!obstacles || obstacles.length === 0) return;
+    for (const obs of obstacles) {
+      ctx.save();
+      ctx.translate(obs.x, obs.y);
+
+      // Shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      ctx.beginPath();
+      ctx.arc(3, 4, obs.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Base ring (racing cone / bollard)
+      ctx.fillStyle = "#1f2933";
+      ctx.beginPath();
+      ctx.arc(0, 0, obs.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Orange safety ring
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.arc(0, 0, obs.radius - 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // White reflective stripe ring
+      ctx.fillStyle = "#f8f9fa";
+      ctx.beginPath();
+      ctx.arc(0, 0, obs.radius - 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Inner cap
+      ctx.fillStyle = "#ea580c";
+      ctx.beginPath();
+      ctx.arc(0, 0, obs.radius - 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
   }
 
   drawTrail(ctx, trail = []) {
