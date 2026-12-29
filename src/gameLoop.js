@@ -65,8 +65,9 @@ const LEVEL_OBSTACLES = [
     { type: "cone", x: TRACK.centerX + 120, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 16 },
     { type: "cone", x: TRACK.centerX - 120, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 16 },
   ],
-  // Level 2: Moderate obstacle course with moving barrier & spinner
+  // Level 2: Tighter chicane, moving barrier, spinner, and staggered cones
   [
+    { type: "cone", x: TRACK.centerX + 80, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 16 },
     { type: "cone", x: TRACK.centerX + 160, y: TRACK.centerY + TRACK.curveRadius - 40, radius: 16 },
     {
       type: "moving_barrier",
@@ -74,20 +75,22 @@ const LEVEL_OBSTACLES = [
       baseY: TRACK.centerY + TRACK.curveRadius,
       x: TRACK.centerX + 240,
       y: TRACK.centerY + TRACK.curveRadius,
-      ampY: 42,
-      speed: 1.8,
+      ampY: 44,
+      speed: 2.0,
       phase: 0,
       radius: 22,
     },
-    { type: "roadblock", x: TRACK.centerX + 120, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
+    { type: "barrier", x: TRACK.centerX + 200, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 22 },
+    { type: "roadblock", x: TRACK.centerX + 80, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
     {
       type: "spinner",
       x: TRACK.centerX - 160,
       y: TRACK.centerY - TRACK.curveRadius,
       angle: 0,
-      rotSpeed: 1.6,
+      rotSpeed: 1.8,
       radius: 24,
     },
+    { type: "cone", x: TRACK.centerX - 280, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 16 },
   ],
   // Level 3: Full challenge layout with multiple moving barriers & spinners
   [
