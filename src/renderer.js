@@ -36,6 +36,12 @@ export class Renderer {
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
+    this.levelTheme = state.level === 1
+      ? { turfBase: "#9c6644", turfStripe: "#a9714f", gravel: "#e0c3a3", gravelBorder: "#c4a482", asphalt: "#26323d", curbA: "#f59e0b", curbB: "#f8f9fa", title: "APEX RUN • LVL 2" }
+      : state.level === 2
+      ? { turfBase: "#0f172a", turfStripe: "#131e36", gravel: "#1e293b", gravelBorder: "#334155", asphalt: "#111827", curbA: "#2ec4b6", curbB: "#0f172a", title: "NIGHT CIRCUIT • LVL 3" }
+      : { turfBase: COLORS.turfBase, turfStripe: COLORS.turfStripe, gravel: COLORS.gravel, gravelBorder: COLORS.gravelBorder, asphalt: COLORS.asphalt, curbA: COLORS.curbRed, curbB: COLORS.curbWhite, title: "ROBOT CAR" };
+
     this.drawBackground(ctx);
     this.drawTrack(ctx);
     this.drawCheckpoints(ctx, state.checkpoints, state.nextCheckpoint);
@@ -57,11 +63,11 @@ export class Renderer {
   }
 
   drawBackground(ctx) {
-    // Base turf with crisp diagonal mowing stripes
-    ctx.fillStyle = COLORS.turfBase;
+    const theme = this.levelTheme || COLORS;
+    ctx.fillStyle = theme.turfBase;
     ctx.fillRect(0, 0, SCREEN.width, SCREEN.height);
 
-    ctx.fillStyle = COLORS.turfStripe;
+    ctx.fillStyle = theme.turfStripe;
     const stripeW = 48;
     for (let x = 0; x < SCREEN.width; x += stripeW * 2) {
       ctx.fillRect(x, 0, stripeW, SCREEN.height);
@@ -91,35 +97,36 @@ export class Renderer {
   drawTrack(ctx) {
     const { roadWidth, curbWidth, gravelWidth } = TRACK;
 
+    const theme = this.levelTheme;
     // 1. Gravel runoff shoulder
     this.traceTrackPath(ctx);
     ctx.lineJoin = "round";
     ctx.lineWidth = roadWidth + (curbWidth + gravelWidth) * 2;
-    ctx.strokeStyle = COLORS.gravelBorder;
+    ctx.strokeStyle = theme ? theme.gravelBorder : COLORS.gravelBorder;
     ctx.stroke();
 
     ctx.lineWidth = roadWidth + (curbWidth + gravelWidth) * 2 - 4;
-    ctx.strokeStyle = COLORS.gravel;
+    ctx.strokeStyle = theme ? theme.gravel : COLORS.gravel;
     ctx.stroke();
 
-    // 2. Red-and-white racing curbs
+    // 2. Racing curbs
     this.traceTrackPath(ctx);
     ctx.lineWidth = roadWidth + curbWidth * 2;
-    ctx.strokeStyle = COLORS.curbWhite;
+    ctx.strokeStyle = theme ? theme.curbB : COLORS.curbWhite;
     ctx.stroke();
 
     ctx.save();
     this.traceTrackPath(ctx);
     ctx.setLineDash([28, 28]);
     ctx.lineWidth = roadWidth + curbWidth * 2;
-    ctx.strokeStyle = COLORS.curbRed;
+    ctx.strokeStyle = theme ? theme.curbA : COLORS.curbRed;
     ctx.stroke();
     ctx.restore();
 
     // 3. Asphalt surface
     this.traceTrackPath(ctx);
     ctx.lineWidth = roadWidth;
-    ctx.strokeStyle = COLORS.asphalt;
+    ctx.strokeStyle = theme ? theme.asphalt : COLORS.asphalt;
     ctx.stroke();
 
     // 4. Crisp white inner and outer track edge lines
@@ -130,7 +137,7 @@ export class Renderer {
 
     this.traceTrackPath(ctx);
     ctx.lineWidth = roadWidth - 12;
-    ctx.strokeStyle = COLORS.asphalt;
+    ctx.strokeStyle = theme ? theme.asphalt : COLORS.asphalt;
     ctx.stroke();
 
     // 5. Dashed racing centerline
@@ -298,7 +305,7 @@ export class Renderer {
     ctx.font = "700 42px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("ROBOT CAR", TRACK.centerX, TRACK.centerY - 12);
+    ctx.fillText(this.levelTheme ? this.levelTheme.title : "ROBOT CAR", TRACK.centerX, TRACK.centerY - 12);
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
     ctx.font = "600 13px ui-monospace, Consolas, monospace";

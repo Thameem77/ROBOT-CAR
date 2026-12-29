@@ -106,6 +106,7 @@ export class GameLoop {
       showGrid: false,
       elapsed: 0,
       fps: 60,
+      level: 0,
       lap: 1,
       score: 0,
       raceStatus: "READY",
@@ -140,6 +141,7 @@ export class GameLoop {
 
   setLevel(levelIndex) {
     const idx = Math.max(0, Math.min(LEVEL_OBSTACLES.length - 1, levelIndex));
+    this.state.level = idx;
     this.state.obstacles = [...LEVEL_OBSTACLES[idx]];
     this.resetCar();
   }
