@@ -378,7 +378,7 @@ export class GameLoop {
       car.steerAngle *= Math.max(0, 1 - 12 * dt);
     }
 
-    // Checkpoint progression
+    // Checkpoint progression (must be cleared in exact order)
     const nextCp = this.state.checkpoints[this.state.nextCheckpoint];
     if (nextCp) {
       const dx = car.x - nextCp.x;
@@ -386,6 +386,18 @@ export class GameLoop {
       if (Math.hypot(dx, dy) < nextCp.radius) {
         nextCp.passed = true;
         this.state.nextCheckpoint += 1;
+        this.triggerFeedback(`✓ ${nextCp.label}`, "#2ec4b6", 0.85);
+      } else {
+        // Warn if crossing finish line before clearing all checkpoints
+        const fx = TRACK.centerX;
+        const fy = TRACK.centerY + TRACK.curveRadius;
+        if (
+          Math.abs(car.x - fx) < 30 &&
+          Math.abs(car.y - fy) < TRACK.roadWidth / 2 &&
+          !this.state.feedback
+        ) {
+          this.triggerFeedback(`! ${nextCp.label}`, "#f4a261", 0.75);
+        }
       }
     } else {
       // All checkpoints cleared — check finish line crossing
@@ -395,6 +407,7 @@ export class GameLoop {
         this.state.lap += 1;
         this.state.nextCheckpoint = 0;
         this.state.checkpoints.forEach((cp) => (cp.passed = false));
+        this.triggerFeedback(`LAP ${this.state.lap}!`, "#2ec4b6", 1.1);
       }
     }
   }
