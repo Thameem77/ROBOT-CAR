@@ -160,6 +160,34 @@
           </div>
         </div>
       </section>
+      <!-- Level Complete Modal -->
+      <section class="overlay modal-overlay is-hidden" id="winOverlay" aria-label="Level Complete">
+        <div class="modal-card">
+          <div class="modal-header">
+            <span class="menu-eyebrow" id="winBadge">LEVEL 1 COMPLETE</span>
+            <h2 class="modal-title">Finish Line Reached!</h2>
+          </div>
+          <div class="level-stats">
+            <div class="level-stat">
+              <span class="level-stat-label">TIME</span>
+              <span class="level-stat-value" id="winTime">00:00.0</span>
+            </div>
+            <div class="level-stat">
+              <span class="level-stat-label">SCORE</span>
+              <span class="level-stat-value" id="winScore">0</span>
+            </div>
+            <div class="level-stat">
+              <span class="level-stat-label">CMDS</span>
+              <span class="level-stat-value" id="winCmds">0</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-primary" id="btn-win-next" type="button">Next Level →</button>
+            <button class="btn-secondary" id="btn-win-replay" type="button">↺ Replay Level</button>
+            <button class="btn-secondary" id="btn-win-menu" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="bottom-bar">

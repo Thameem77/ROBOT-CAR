@@ -307,6 +307,15 @@ selectLevel(0);
 statRes.textContent = `${SCREEN.width} × ${SCREEN.height}`;
 
 const renderer = new Renderer(canvas);
+const winOverlay = document.getElementById("winOverlay");
+const winBadge = document.getElementById("winBadge");
+const winTime = document.getElementById("winTime");
+const winScore = document.getElementById("winScore");
+const winCmds = document.getElementById("winCmds");
+const btnWinNext = document.getElementById("btn-win-next");
+const btnWinReplay = document.getElementById("btn-win-replay");
+const btnWinMenu = document.getElementById("btn-win-menu");
+
 const loop = new GameLoop(renderer, {
   onHudUpdate(state) {
     statFps.textContent = `${state.fps} FPS`;
@@ -318,6 +327,34 @@ const loop = new GameLoop(renderer, {
       el.classList.toggle("is-active", idx === state.activeCommandIndex);
     });
   },
+  onLevelComplete(state) {
+    const mins = Math.floor((state.elapsed || 0) / 60);
+    const secs = Math.floor((state.elapsed || 0) % 60);
+    const tenths = Math.floor(((state.elapsed || 0) * 10) % 10);
+    winBadge.textContent = `LEVEL ${selectedLevel + 1} COMPLETE`;
+    winTime.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
+    winScore.textContent = String(state.score || 0);
+    winCmds.textContent = String(programSequence.length);
+    btnWinNext.textContent = selectedLevel < LEVELS.length - 1 ? "Next Level →" : "Play Again";
+    winOverlay.classList.remove("is-hidden");
+  },
+});
+
+btnWinNext.addEventListener("click", () => {
+  winOverlay.classList.add("is-hidden");
+  const nextIdx = (selectedLevel + 1) % LEVELS.length;
+  selectLevel(nextIdx);
+  loop.resetCar();
+});
+
+btnWinReplay.addEventListener("click", () => {
+  winOverlay.classList.add("is-hidden");
+  loop.resetCar();
+});
+
+btnWinMenu.addEventListener("click", () => {
+  winOverlay.classList.add("is-hidden");
+  showMenu();
 });
 
 btnMenu.addEventListener("click", showMenu);

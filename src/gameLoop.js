@@ -60,9 +60,10 @@ function isPointOnTrack(x, y) {
 }
 
 const LEVEL_OBSTACLES = [
-  // Level 1: Beginner-friendly, low-hazard training room (wide open track)
+  // Level 1: Beginner-friendly challenge — dodge basic cones & reach the finish line
   [
-    { type: "cone", x: TRACK.centerX + 240, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 16 },
+    { type: "cone", x: TRACK.centerX + 120, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 16 },
+    { type: "cone", x: TRACK.centerX - 120, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 16 },
   ],
   // Level 2: Moderate obstacle course with cone + barrier + roadblock
   [
@@ -85,9 +86,10 @@ const LEVEL_OBSTACLES = [
  * FPS tracking, pause/resume, and smooth grid-based Robot Car movement.
  */
 export class GameLoop {
-  constructor(renderer, { onHudUpdate } = {}) {
+  constructor(renderer, { onHudUpdate, onLevelComplete } = {}) {
     this.renderer = renderer;
     this.onHudUpdate = onHudUpdate || (() => {});
+    this.onLevelComplete = onLevelComplete || (() => {});
     this.rafId = null;
     this.lastTime = 0;
     this.fpsTimer = 0;
@@ -447,9 +449,13 @@ export class GameLoop {
       if (Math.abs(car.x - fx) < 42 && Math.abs(car.y - fy) < TRACK.roadWidth / 2) {
         this.state.lap += 1;
         this.state.score += 500;
+        this.state.raceStatus = "COMPLETE";
+        this.activeAction = null;
+        this.commandQueue.length = 0;
         this.state.nextCheckpoint = 0;
         this.state.checkpoints.forEach((cp) => (cp.passed = false));
-        this.triggerFeedback(`LAP ${this.state.lap}!`, "#2ec4b6", 1.1);
+        this.triggerFeedback(`FINISH!`, "#2ec4b6", 1.2);
+        this.onLevelComplete(this.state);
       }
     }
   }
