@@ -481,7 +481,7 @@ export class Renderer {
     ctx.strokeStyle = COLORS.grid;
     ctx.lineWidth = 1;
 
-    const step = 80;
+    const step = 40;
     for (let x = step; x < SCREEN.width; x += step) {
       ctx.beginPath();
       ctx.moveTo(x, 0);

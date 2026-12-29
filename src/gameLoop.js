@@ -45,9 +45,23 @@ export function sampleTrack(s) {
   return { x, y, angle: theta - Math.PI / 2 };
 }
 
+const GRID_SIZE = 40;
+const MOVE_DURATION = 0.16; // seconds per smooth grid step / turn
+
+/**
+ * Returns true if world point (x, y) is within the drivable track surface.
+ */
+function isPointOnTrack(x, y) {
+  const { centerX, centerY, straightHalfLength, curveRadius, roadWidth } = TRACK;
+  const clampedX = Math.max(centerX - straightHalfLength, Math.min(centerX + straightHalfLength, x));
+  const distFromCenterline = Math.hypot(x - clampedX, y - centerY);
+  const halfRoad = roadWidth / 2 - 14; // keep car body inside the white lines
+  return Math.abs(distFromCenterline - curveRadius) <= halfRoad;
+}
+
 /**
  * Core requestAnimationFrame game loop with clamped deltaTime,
- * FPS tracking, pause/resume, and clean update/render separation.
+ * FPS tracking, pause/resume, and smooth grid-based Robot Car movement.
  */
 export class GameLoop {
   constructor(renderer, { onHudUpdate } = {}) {
@@ -59,6 +73,9 @@ export class GameLoop {
     this.frameCount = 0;
 
     this.keys = new Set();
+    this.commandQueue = [];
+    this.activeAction = null;
+    this.bumpTimer = 0;
 
     this.state = {
       paused: false,
@@ -67,13 +84,15 @@ export class GameLoop {
       fps: 60,
       lap: 1,
       nextCheckpoint: 0,
+      gridSize: GRID_SIZE,
+      bumpFlash: false,
       checkpoints: [
         { id: 1, label: "CP 1", x: TRACK.centerX + TRACK.straightHalfLength + TRACK.curveRadius, y: TRACK.centerY, radius: 85, passed: false },
         { id: 2, label: "CP 2", x: TRACK.centerX, y: TRACK.centerY - TRACK.curveRadius, radius: 85, passed: false },
         { id: 3, label: "CP 3", x: TRACK.centerX - TRACK.straightHalfLength - TRACK.curveRadius, y: TRACK.centerY, radius: 85, passed: false },
       ],
       car: {
-        x: TRACK.centerX - 60,
+        x: TRACK.centerX - 80,
         y: TRACK.centerY + TRACK.curveRadius,
         angle: 0,
         speed: 0,
@@ -83,13 +102,27 @@ export class GameLoop {
       },
     };
 
-    // Place car right behind the start/finish line facing forward
+    // Place car on the starting grid cell facing east (0 rad)
     this.resetCar();
+  }
+
+  queueCommand(cmd) {
+    if (this.state.paused) return;
+    if (this.commandQueue.length < 3) {
+      this.commandQueue.push(cmd);
+    }
   }
 
   setKey(code, isDown) {
     if (isDown) {
+      const wasDown = this.keys.has(code);
       this.keys.add(code);
+      if (!wasDown) {
+        if (code === "ArrowUp" || code === "KeyW") this.queueCommand("forward");
+        else if (code === "ArrowDown" || code === "KeyS") this.queueCommand("backward");
+        else if (code === "ArrowLeft" || code === "KeyA") this.queueCommand("left");
+        else if (code === "ArrowRight" || code === "KeyD") this.queueCommand("right");
+      }
     } else {
       this.keys.delete(code);
     }
@@ -97,17 +130,25 @@ export class GameLoop {
 
   clearKeys() {
     this.keys.clear();
+    this.commandQueue.length = 0;
   }
 
   resetCar() {
+    this.activeAction = null;
+    this.commandQueue.length = 0;
+    this.bumpTimer = 0;
+    this.state.bumpFlash = false;
     this.state.lap = 1;
     this.state.nextCheckpoint = 0;
     if (this.state.checkpoints) {
       this.state.checkpoints.forEach((cp) => (cp.passed = false));
     }
+    // Snap starting position to the 40px grid near the START box
+    const startX = Math.round((TRACK.centerX - 80) / GRID_SIZE) * GRID_SIZE;
+    const startY = Math.round((TRACK.centerY + TRACK.curveRadius) / GRID_SIZE) * GRID_SIZE;
     this.state.car = {
-      x: TRACK.centerX - 75,
-      y: TRACK.centerY + TRACK.curveRadius,
+      x: startX,
+      y: startY,
       angle: 0,
       speed: 0,
       steerAngle: 0,
@@ -168,60 +209,97 @@ export class GameLoop {
 
   updateCar(dt) {
     const car = this.state.car;
-    const up = this.keys.has("ArrowUp") || this.keys.has("KeyW");
-    const down = this.keys.has("ArrowDown") || this.keys.has("KeyS");
-    const left = this.keys.has("ArrowLeft") || this.keys.has("KeyA");
-    const right = this.keys.has("ArrowRight") || this.keys.has("KeyD");
 
-    const accel = 420;
-    const maxSpeed = 320;
-    const maxReverse = -140;
-    const friction = 2.6;
-    const turnRate = 3.1;
+    if (this.bumpTimer > 0) {
+      this.bumpTimer -= dt;
+      this.state.bumpFlash = this.bumpTimer > 0;
+    }
 
-    car.throttle = (up ? 1 : 0) - (down ? 1 : 0);
-    car.braking = down && car.speed > 10;
+    // If holding a movement key and idle, queue the next grid step smoothly
+    if (!this.activeAction && this.commandQueue.length === 0) {
+      if (this.keys.has("ArrowUp") || this.keys.has("KeyW")) {
+        this.commandQueue.push("forward");
+      } else if (this.keys.has("ArrowDown") || this.keys.has("KeyS")) {
+        this.commandQueue.push("backward");
+      } else if (this.keys.has("ArrowLeft") || this.keys.has("KeyA")) {
+        this.commandQueue.push("left");
+      } else if (this.keys.has("ArrowRight") || this.keys.has("KeyD")) {
+        this.commandQueue.push("right");
+      }
+    }
 
-    if (up) {
-      car.speed += accel * dt;
-    } else if (down) {
-      car.speed -= accel * dt;
+    // Start next queued command when idle
+    if (!this.activeAction && this.commandQueue.length > 0) {
+      const cmd = this.commandQueue.shift();
+      const heading = Math.round(car.angle / (Math.PI / 2)) * (Math.PI / 2);
+
+      if (cmd === "forward" || cmd === "backward") {
+        const dir = cmd === "forward" ? 1 : -1;
+        const targetX = Math.round((car.x + Math.cos(heading) * GRID_SIZE * dir) / GRID_SIZE) * GRID_SIZE;
+        const targetY = Math.round((car.y + Math.sin(heading) * GRID_SIZE * dir) / GRID_SIZE) * GRID_SIZE;
+
+        if (isPointOnTrack(targetX, targetY)) {
+          this.activeAction = {
+            type: "move",
+            dir,
+            startX: car.x,
+            startY: car.y,
+            targetX,
+            targetY,
+            elapsed: 0,
+          };
+          car.throttle = dir;
+          car.braking = dir < 0;
+          car.speed = dir * 180;
+        } else {
+          // Blocked by track boundary — flash indicator
+          this.bumpTimer = 0.22;
+          this.state.bumpFlash = true;
+          car.throttle = 0;
+          car.braking = true;
+          car.speed = 0;
+        }
+      } else if (cmd === "left" || cmd === "right") {
+        const deltaAngle = cmd === "left" ? -Math.PI / 2 : Math.PI / 2;
+        this.activeAction = {
+          type: "turn",
+          startAngle: car.angle,
+          targetAngle: heading + deltaAngle,
+          elapsed: 0,
+        };
+        car.steerAngle = cmd === "left" ? -0.45 : 0.45;
+      }
+    }
+
+    // Smoothly interpolate active grid step or 90-degree turn
+    if (this.activeAction) {
+      this.activeAction.elapsed += dt;
+      const t = Math.min(this.activeAction.elapsed / MOVE_DURATION, 1);
+      // Ease in-out quad
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+      if (this.activeAction.type === "move") {
+        car.x = this.activeAction.startX + (this.activeAction.targetX - this.activeAction.startX) * ease;
+        car.y = this.activeAction.startY + (this.activeAction.targetY - this.activeAction.startY) * ease;
+      } else {
+        car.angle = this.activeAction.startAngle + (this.activeAction.targetAngle - this.activeAction.startAngle) * ease;
+      }
+
+      if (t >= 1) {
+        if (this.activeAction.type === "move") {
+          car.x = this.activeAction.targetX;
+          car.y = this.activeAction.targetY;
+        } else {
+          car.angle = this.activeAction.targetAngle;
+          car.steerAngle = 0;
+        }
+        car.throttle = 0;
+        car.braking = false;
+        car.speed = 0;
+        this.activeAction = null;
+      }
     } else {
-      // Natural rolling friction
-      car.speed -= car.speed * Math.min(friction * dt, 1);
-      if (Math.abs(car.speed) < 2) car.speed = 0;
-    }
-
-    car.speed = Math.max(maxReverse, Math.min(maxSpeed, car.speed));
-
-    const targetSteer = (right ? 1 : 0) - (left ? 1 : 0);
-    car.steerAngle += (targetSteer * 0.45 - car.steerAngle) * Math.min(14 * dt, 1);
-
-    // Steering scales smoothly with speed (and flips in reverse)
-    if (Math.abs(car.speed) > 1) {
-      const speedFactor = Math.min(Math.abs(car.speed) / 90, 1);
-      const dir = car.speed >= 0 ? 1 : -1;
-      car.angle += targetSteer * turnRate * speedFactor * dir * dt;
-    }
-
-    car.x += Math.cos(car.angle) * car.speed * dt;
-    car.y += Math.sin(car.angle) * car.speed * dt;
-
-    // Keep car inside the 1280x720 world bounds
-    const margin = 36;
-    if (car.x < margin) {
-      car.x = margin;
-      car.speed *= 0.4;
-    } else if (car.x > 1280 - margin) {
-      car.x = 1280 - margin;
-      car.speed *= 0.4;
-    }
-    if (car.y < margin) {
-      car.y = margin;
-      car.speed *= 0.4;
-    } else if (car.y > 720 - margin) {
-      car.y = 720 - margin;
-      car.speed *= 0.4;
+      car.steerAngle *= Math.max(0, 1 - 12 * dt);
     }
 
     // Checkpoint progression
@@ -237,7 +315,7 @@ export class GameLoop {
       // All checkpoints cleared — check finish line crossing
       const fx = TRACK.centerX;
       const fy = TRACK.centerY + TRACK.curveRadius;
-      if (Math.abs(car.x - fx) < 28 && Math.abs(car.y - fy) < TRACK.roadWidth / 2) {
+      if (Math.abs(car.x - fx) < 42 && Math.abs(car.y - fy) < TRACK.roadWidth / 2) {
         this.state.lap += 1;
         this.state.nextCheckpoint = 0;
         this.state.checkpoints.forEach((cp) => (cp.passed = false));
