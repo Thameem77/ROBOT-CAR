@@ -103,9 +103,13 @@ export class GameLoop {
         braking: false,
       },
       obstacles: [
-        { x: TRACK.centerX + 160, y: TRACK.centerY + TRACK.curveRadius - 40, radius: 16 },
-        { x: TRACK.centerX - 160, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 16 },
-        { x: TRACK.centerX + 120, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 16 },
+        // Bottom straight: traffic cone guiding players to switch lanes
+        { type: "cone", x: TRACK.centerX + 160, y: TRACK.centerY + TRACK.curveRadius - 40, radius: 16 },
+        { type: "barrier", x: TRACK.centerX + 240, y: TRACK.centerY + TRACK.curveRadius + 40, radius: 22 },
+        // Top straight: roadblock & cones encouraging S-curve planning
+        { type: "roadblock", x: TRACK.centerX + 120, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
+        { type: "cone", x: TRACK.centerX - 80, y: TRACK.centerY - TRACK.curveRadius + 40, radius: 16 },
+        { type: "barrier", x: TRACK.centerX - 240, y: TRACK.centerY - TRACK.curveRadius - 40, radius: 22 },
       ],
       feedback: null, // { label, color, timer, duration }
       trail: [], // recent path points [{ x, y, life }]

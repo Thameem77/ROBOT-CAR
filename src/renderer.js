@@ -312,35 +312,70 @@ export class Renderer {
       ctx.save();
       ctx.translate(obs.x, obs.y);
 
-      // Shadow
-      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-      ctx.beginPath();
-      ctx.arc(3, 4, obs.radius, 0, Math.PI * 2);
-      ctx.fill();
+      if (obs.type === "barrier") {
+        // Stationary red-and-white racing barrier
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        this.roundRect(ctx, -20, -8, 44, 20, 4);
+        ctx.fill();
 
-      // Base ring (racing cone / bollard)
-      ctx.fillStyle = "#1f2933";
-      ctx.beginPath();
-      ctx.arc(0, 0, obs.radius, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = "#f8f9fa";
+        this.roundRect(ctx, -22, -10, 44, 18, 4);
+        ctx.fill();
 
-      // Orange safety ring
-      ctx.fillStyle = "#f97316";
-      ctx.beginPath();
-      ctx.arc(0, 0, obs.radius - 3, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = "#d62828";
+        ctx.fillRect(-18, -10, 10, 18);
+        ctx.fillRect(4, -10, 10, 18);
 
-      // White reflective stripe ring
-      ctx.fillStyle = "#f8f9fa";
-      ctx.beginPath();
-      ctx.arc(0, 0, obs.radius - 7, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.strokeStyle = "#1f2933";
+        ctx.lineWidth = 1.5;
+        this.roundRect(ctx, -22, -10, 44, 18, 4);
+        ctx.stroke();
+      } else if (obs.type === "roadblock") {
+        // Yellow-and-black striped roadblock
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        this.roundRect(ctx, -20, -10, 44, 24, 3);
+        ctx.fill();
 
-      // Inner cap
-      ctx.fillStyle = "#ea580c";
-      ctx.beginPath();
-      ctx.arc(0, 0, obs.radius - 10, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = "#facc15";
+        this.roundRect(ctx, -22, -12, 44, 22, 3);
+        ctx.fill();
+
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(-16, -12, 7, 22);
+        ctx.fillRect(-2, -12, 7, 22);
+        ctx.fillRect(12, -12, 7, 22);
+
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 1.5;
+        this.roundRect(ctx, -22, -12, 44, 22, 3);
+        ctx.stroke();
+      } else {
+        // Traffic cone / bollard (default)
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.beginPath();
+        ctx.arc(3, 4, obs.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#1f2933";
+        ctx.beginPath();
+        ctx.arc(0, 0, obs.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.arc(0, 0, obs.radius - 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f8f9fa";
+        ctx.beginPath();
+        ctx.arc(0, 0, obs.radius - 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ea580c";
+        ctx.beginPath();
+        ctx.arc(0, 0, obs.radius - 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.restore();
     }
