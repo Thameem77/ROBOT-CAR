@@ -313,6 +313,7 @@ function selectLevel(index) {
 }
 
 function showMenu() {
+  stopPrepTimer();
   loop.clearKeys();
   instructionsOverlay.classList.add("is-hidden");
   menuOverlay.classList.remove("is-hidden");
