@@ -43,7 +43,7 @@ export class Renderer {
       : { turfBase: COLORS.turfBase, turfStripe: COLORS.turfStripe, gravel: COLORS.gravel, gravelBorder: COLORS.gravelBorder, asphalt: COLORS.asphalt, curbA: COLORS.curbRed, curbB: COLORS.curbWhite, title: "ROBOT CAR" };
 
     this.drawBackground(ctx);
-    this.drawTrack(ctx);
+    this.drawTrack(ctx, state.currentRoadWidth || TRACK.roadWidth);
     this.drawPlatforms(ctx, state.platforms);
     this.drawCheckpoints(ctx, state.checkpoints, state.nextCheckpoint);
     this.drawStartFinishLine(ctx);
@@ -95,8 +95,8 @@ export class Renderer {
     ctx.closePath();
   }
 
-  drawTrack(ctx) {
-    const { roadWidth, curbWidth, gravelWidth } = TRACK;
+  drawTrack(ctx, roadWidth = TRACK.roadWidth) {
+    const { curbWidth, gravelWidth } = TRACK;
 
     const theme = this.levelTheme;
     // 1. Gravel runoff shoulder

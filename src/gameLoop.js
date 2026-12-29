@@ -49,10 +49,10 @@ const GRID_SIZE = 40;
 const MOVE_DURATION = 0.16; // seconds per smooth grid step / turn
 
 /**
- * Returns true if world point (x, y) is within the drivable track surface.
+ * Returns true if world point (x, y) is within the live drivable track surface.
  */
-function isPointOnTrack(x, y) {
-  const { centerX, centerY, straightHalfLength, curveRadius, roadWidth } = TRACK;
+function isPointOnTrack(x, y, roadWidth = TRACK.roadWidth) {
+  const { centerX, centerY, straightHalfLength, curveRadius } = TRACK;
   const clampedX = Math.max(centerX - straightHalfLength, Math.min(centerX + straightHalfLength, x));
   const distFromCenterline = Math.hypot(x - clampedX, y - centerY);
   const halfRoad = roadWidth / 2 - 14; // keep car body inside the white lines
@@ -180,6 +180,7 @@ export class GameLoop {
       },
       obstacles: [...LEVEL_OBSTACLES[0]],
       platforms: [],
+      currentRoadWidth: TRACK.roadWidth,
       feedback: null, // { label, color, timer, duration }
       trail: [], // recent path points [{ x, y, life }]
     };
@@ -345,6 +346,15 @@ export class GameLoop {
       }
     }
 
+    // Update track geometry at predefined 6-second intervals on Level 2 & 3
+    if (this.state.level >= 1) {
+      const phase = Math.floor(this.state.elapsed / 6) % 2;
+      const targetWidth = phase === 0 ? TRACK.roadWidth : 124;
+      this.state.currentRoadWidth += (targetWidth - this.state.currentRoadWidth) * Math.min(dt * 3, 1);
+    } else {
+      this.state.currentRoadWidth = TRACK.roadWidth;
+    }
+
     // Update predictable moving barriers, rotating obstacles, and shifting platforms
     for (const obs of this.state.obstacles) {
       if (obs.type === "moving_barrier") {
@@ -401,7 +411,7 @@ export class GameLoop {
           return dist < obs.radius + 20; // sprite collision radius
         });
 
-        if (isPointOnTrack(targetX, targetY) && !hitObstacle) {
+        if (isPointOnTrack(targetX, targetY, this.state.currentRoadWidth) && !hitObstacle) {
           this.activeAction = {
             type: "move",
             dir,
