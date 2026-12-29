@@ -1,11 +1,8 @@
-import { TRACK, CAR_CONFIG } from "./config.js";
-import { sfx } from "./audio.js";
-
 /**
  * Computes a point and tangent angle along the stadium track centerline
  * for a normalized distance parameter `s` in [0, 1).
  */
-export function sampleTrack(s) {
+function sampleTrack(s) {
   const { centerX, centerY, straightHalfLength, curveRadius } = TRACK;
   const straightLen = straightHalfLength * 2;
   const curveLen = Math.PI * curveRadius;
@@ -134,7 +131,7 @@ const LEVEL_OBSTACLES = [
  * Core requestAnimationFrame game loop with clamped deltaTime,
  * FPS tracking, pause/resume, and smooth grid-based Robot Car movement.
  */
-export class GameLoop {
+class GameLoop {
   constructor(renderer, { onHudUpdate, onLevelComplete, onLevelFail } = {}) {
     this.renderer = renderer;
     this.onHudUpdate = onHudUpdate || (() => {});

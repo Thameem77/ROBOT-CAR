@@ -1,10 +1,8 @@
-import { COLORS, SCREEN, TRACK, CAR_CONFIG } from "./config.js";
-
 /**
  * Handles DPR-aware canvas sizing and layered 2D rendering
  * for the clean racing-themed Robot Car environment.
  */
-export class Renderer {
+class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");

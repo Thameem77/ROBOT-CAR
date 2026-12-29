@@ -3,13 +3,13 @@
  * for the Robot Car 2D racing environment.
  */
 
-export const SCREEN = {
+const SCREEN = {
   width: 1280,
   height: 720,
   aspectRatio: 1280 / 720,
 };
 
-export const COLORS = {
+const COLORS = {
   turfBase: "#32643d",
   turfStripe: "#386f44",
   gravel: "#c9bfa8",
@@ -36,7 +36,7 @@ export const COLORS = {
  * Rounded-stadium track centered in the 1280x720 world.
  * Defined by a centerline path with a half-width.
  */
-export const TRACK = {
+const TRACK = {
   centerX: 640,
   centerY: 360,
   straightHalfLength: 320,
@@ -48,7 +48,7 @@ export const TRACK = {
   dashGap: 22,
 };
 
-export const CAR_CONFIG = {
+const CAR_CONFIG = {
   length: 54,
   width: 28,
   wheelLength: 12,

@@ -1,8 +1,3 @@
-import { Renderer } from "./renderer.js";
-import { GameLoop } from "./gameLoop.js";
-import { SCREEN } from "./config.js";
-import { sfx } from "./audio.js";
-
 const canvas = document.getElementById("gameCanvas");
 const statRes = document.getElementById("stat-res");
 const statFps = document.getElementById("stat-fps");

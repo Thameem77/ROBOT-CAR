@@ -83,4 +83,4 @@ class SoundManager {
   }
 }
 
-export const sfx = new SoundManager();
+const sfx = new SoundManager();
