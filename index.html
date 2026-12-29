@@ -116,40 +116,47 @@
         </div>
       </section>
 
-      <!-- Instructions Modal -->
+      <!-- Interactive Instructions Modal -->
       <section class="overlay modal-overlay is-hidden" id="instructionsOverlay" aria-label="Instructions">
         <div class="modal-card">
           <div class="modal-header">
-            <span class="menu-eyebrow">RACE BRIEFING</span>
-            <h2 class="modal-title">Instructions</h2>
+            <span class="menu-eyebrow" id="tutorialStepBadge">STEP 1 OF 3</span>
+            <h2 class="modal-title" id="tutorialTitle">1. Select Commands</h2>
           </div>
-          <ul class="instructions-list">
-            <li>
-              <span class="inst-key"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows</span>
-              <span>Drive, brake/reverse, and steer the Robot Car.</span>
-            </li>
-            <li>
-              <span class="inst-key"><kbd>Space</kbd> / <kbd>P</kbd></span>
-              <span>Pause or resume the live race loop at any time.</span>
-            </li>
-            <li>
-              <span class="inst-key"><kbd>G</kbd></span>
-              <span>Toggle the coordinate debug grid over the track.</span>
-            </li>
-            <li>
-              <span class="inst-key"><kbd>R</kbd></span>
-              <span>Reset the Robot Car back to the start/finish line.</span>
-            </li>
-            <li>
-              <span class="inst-key"><kbd>Esc</kbd></span>
-              <span>Return to the Main Menu or close this panel.</span>
-            </li>
-          </ul>
-          <p class="instructions-note">
-            Select a level on the main menu to preview its target time and lap count, then press <strong>Play Race</strong> to start.
-          </p>
+
+          <div class="tutorial-body" id="tutorialBody">
+            <p class="tutorial-text">
+              Use the <strong>Command Queue</strong> panel on the right to add movement instructions for your Robot Car:
+            </p>
+            <ul class="instructions-list">
+              <li>
+                <span class="inst-key">↑ Forward</span>
+                <span>Move 1 grid cell forward in the facing direction.</span>
+              </li>
+              <li>
+                <span class="inst-key">↓ Backward</span>
+                <span>Move 1 grid cell backward.</span>
+              </li>
+              <li>
+                <span class="inst-key">↰ Left / ↱ Right</span>
+                <span>Rotate smoothly 90° left or right.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="tutorial-dots" role="tablist" aria-label="Tutorial steps">
+            <button class="tutorial-dot is-active" data-step="0" type="button" aria-label="Step 1"></button>
+            <button class="tutorial-dot" data-step="1" type="button" aria-label="Step 2"></button>
+            <button class="tutorial-dot" data-step="2" type="button" aria-label="Step 3"></button>
+          </div>
+
           <div class="modal-actions">
-            <button class="btn-primary" id="btn-close-instructions" type="button">Back to Menu</button>
+            <div class="tutorial-nav-row">
+              <button class="btn-secondary" id="btn-tut-prev" type="button" disabled>← Prev</button>
+              <button class="btn-secondary" id="btn-tut-next" type="button">Next →</button>
+            </div>
+            <button class="btn-primary" id="btn-tut-sample" type="button">Load Sample Route &amp; Close</button>
+            <button class="btn-secondary" id="btn-close-instructions" type="button">Back to Menu</button>
           </div>
         </div>
       </section>

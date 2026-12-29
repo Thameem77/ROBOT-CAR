@@ -655,6 +655,47 @@ body {
   line-height: 1.5;
 }
 
+.tutorial-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 170px;
+}
+
+.tutorial-text {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.tutorial-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tutorial-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: background 120ms ease, width 150ms ease;
+}
+
+.tutorial-dot.is-active {
+  width: 24px;
+  background: var(--accent-cyan);
+}
+
+.tutorial-nav-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 #gameCanvas {
   display: block;
   max-width: 100%;

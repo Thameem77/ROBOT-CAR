@@ -146,6 +146,68 @@ const btnPlay = document.getElementById("btn-play");
 const btnInstructions = document.getElementById("btn-instructions");
 const btnCloseInstructions = document.getElementById("btn-close-instructions");
 
+const tutorialStepBadge = document.getElementById("tutorialStepBadge");
+const tutorialTitle = document.getElementById("tutorialTitle");
+const tutorialBody = document.getElementById("tutorialBody");
+const tutorialDots = Array.from(document.querySelectorAll(".tutorial-dot"));
+const btnTutPrev = document.getElementById("btn-tut-prev");
+const btnTutNext = document.getElementById("btn-tut-next");
+const btnTutSample = document.getElementById("btn-tut-sample");
+
+const TUTORIAL_STEPS = [
+  {
+    badge: "STEP 1 OF 3",
+    title: "1. Select Commands",
+    html: `
+      <p class="tutorial-text">Use the <strong>Command Queue</strong> panel on the right to add movement instructions:</p>
+      <ul class="instructions-list">
+        <li><span class="inst-key">↑ Forward</span><span>Move 1 grid cell forward in the facing direction.</span></li>
+        <li><span class="inst-key">↓ Backward</span><span>Move 1 grid cell backward.</span></li>
+        <li><span class="inst-key">↰ Left / ↱ Right</span><span>Rotate smoothly 90° left or right.</span></li>
+      </ul>
+    `,
+  },
+  {
+    badge: "STEP 2 OF 3",
+    title: "2. Arrange the Sequence",
+    html: `
+      <p class="tutorial-text">Each instruction appears as a color-coded block in order:</p>
+      <ul class="instructions-list">
+        <li><span class="inst-key">Drag / ▲▼</span><span>Reorder blocks to adjust your route.</span></li>
+        <li><span class="inst-key">× Remove</span><span>Delete an individual command block.</span></li>
+        <li><span class="inst-key">↶ Undo / Clear</span><span>Revert the last edit or wipe the queue.</span></li>
+      </ul>
+    `,
+  },
+  {
+    badge: "STEP 3 OF 3",
+    title: "3. Execute the Program",
+    html: `
+      <p class="tutorial-text">Run your plan and navigate the track cleanly:</p>
+      <ul class="instructions-list">
+        <li><span class="inst-key">▶ Start Race</span><span>Runs every block one at a time in exact order.</span></li>
+        <li><span class="inst-key">Checkpoints</span><span>Pass CP 1 → CP 2 → CP 3 before crossing Finish.</span></li>
+        <li><span class="inst-key">W/A/S/D</span><span>Optional manual drive • <strong>Space</strong> Pause • <strong>R</strong> Reset.</span></li>
+      </ul>
+    `,
+  },
+];
+
+let currentTutStep = 0;
+
+function renderTutorialStep(stepIndex) {
+  currentTutStep = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, stepIndex));
+  const step = TUTORIAL_STEPS[currentTutStep];
+  tutorialStepBadge.textContent = step.badge;
+  tutorialTitle.textContent = step.title;
+  tutorialBody.innerHTML = step.html;
+  btnTutPrev.disabled = currentTutStep === 0;
+  btnTutNext.disabled = currentTutStep === TUTORIAL_STEPS.length - 1;
+  tutorialDots.forEach((dot, i) => {
+    dot.classList.toggle("is-active", i === currentTutStep);
+  });
+}
+
 const levelBadge = document.getElementById("levelBadge");
 const levelDiff = document.getElementById("levelDiff");
 const levelName = document.getElementById("levelName");
@@ -219,12 +281,26 @@ function startRace() {
 }
 
 function openInstructions() {
+  renderTutorialStep(0);
   instructionsOverlay.classList.remove("is-hidden");
 }
 
 function closeInstructions() {
   instructionsOverlay.classList.add("is-hidden");
 }
+
+btnTutPrev.addEventListener("click", () => renderTutorialStep(currentTutStep - 1));
+btnTutNext.addEventListener("click", () => renderTutorialStep(currentTutStep + 1));
+tutorialDots.forEach((dot) => {
+  dot.addEventListener("click", () => renderTutorialStep(Number(dot.dataset.step)));
+});
+btnTutSample.addEventListener("click", () => {
+  saveHistory();
+  programSequence = ["forward", "forward", "forward", "forward", "left", "forward"];
+  renderSequence();
+  closeInstructions();
+  menuOverlay.classList.add("is-hidden");
+});
 
 selectLevel(0);
 
