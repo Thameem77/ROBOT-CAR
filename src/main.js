@@ -307,7 +307,7 @@ function selectLevel(index) {
   levelChips.forEach((chip, i) => {
     chip.classList.toggle("is-selected", i === index);
   });
-  if (typeof loop !== "undefined") {
+  if (loop) {
     loop.setLevel(index);
   }
 }
@@ -356,7 +356,7 @@ btnTutSample.addEventListener("click", () => {
   menuOverlay.classList.add("is-hidden");
 });
 
-selectLevel(0);
+let loop = null;
 
 statRes.textContent = `${SCREEN.width} × ${SCREEN.height}`;
 
@@ -393,7 +393,7 @@ btnFailMenu.addEventListener("click", () => {
   showMenu();
 });
 
-const loop = new GameLoop(renderer, {
+loop = new GameLoop(renderer, {
   onHudUpdate(state) {
     statFps.textContent = `${state.fps} FPS`;
     btnPause.textContent = state.paused ? "Resume" : "Pause";
@@ -495,6 +495,7 @@ btnCmdRun.addEventListener("click", () => {
   loop.runProgram(programSequence);
 });
 
+selectLevel(0);
 renderSequence();
 
 window.addEventListener("resize", () => renderer.resize());
