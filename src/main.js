@@ -24,6 +24,14 @@ const CMD_LABELS = {
 };
 
 let programSequence = [];
+let dragSrcIndex = null;
+
+function moveCommand(fromIdx, toIdx) {
+  if (toIdx < 0 || toIdx >= programSequence.length || fromIdx === toIdx) return;
+  const [moved] = programSequence.splice(fromIdx, 1);
+  programSequence.splice(toIdx, 0, moved);
+  renderSequence();
+}
 
 function renderSequence() {
   cmdCountEl.textContent = String(programSequence.length);
@@ -38,6 +46,34 @@ function renderSequence() {
   programSequence.forEach((cmd, idx) => {
     const li = document.createElement("li");
     li.className = "cmd-item";
+    li.dataset.cmd = cmd;
+    li.draggable = true;
+
+    li.addEventListener("dragstart", () => {
+      dragSrcIndex = idx;
+      li.classList.add("is-dragging");
+    });
+    li.addEventListener("dragend", () => {
+      dragSrcIndex = null;
+      li.classList.remove("is-dragging");
+      cmdSequenceEl.querySelectorAll(".is-drop-target").forEach((el) => el.classList.remove("is-drop-target"));
+    });
+    li.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      if (dragSrcIndex !== null && dragSrcIndex !== idx) {
+        li.classList.add("is-drop-target");
+      }
+    });
+    li.addEventListener("dragleave", () => {
+      li.classList.remove("is-drop-target");
+    });
+    li.addEventListener("drop", (e) => {
+      e.preventDefault();
+      li.classList.remove("is-drop-target");
+      if (dragSrcIndex !== null && dragSrcIndex !== idx) {
+        moveCommand(dragSrcIndex, idx);
+      }
+    });
 
     const label = document.createElement("span");
     label.className = "cmd-item-label";
@@ -52,6 +88,25 @@ function renderSequence() {
     label.appendChild(num);
     label.appendChild(text);
 
+    const controls = document.createElement("div");
+    controls.className = "cmd-item-controls";
+
+    const upBtn = document.createElement("button");
+    upBtn.className = "cmd-move-btn";
+    upBtn.type = "button";
+    upBtn.textContent = "▲";
+    upBtn.disabled = idx === 0;
+    upBtn.title = "Move up";
+    upBtn.addEventListener("click", () => moveCommand(idx, idx - 1));
+
+    const downBtn = document.createElement("button");
+    downBtn.className = "cmd-move-btn";
+    downBtn.type = "button";
+    downBtn.textContent = "▼";
+    downBtn.disabled = idx === programSequence.length - 1;
+    downBtn.title = "Move down";
+    downBtn.addEventListener("click", () => moveCommand(idx, idx + 1));
+
     const removeBtn = document.createElement("button");
     removeBtn.className = "cmd-remove";
     removeBtn.type = "button";
@@ -62,8 +117,12 @@ function renderSequence() {
       renderSequence();
     });
 
+    controls.appendChild(upBtn);
+    controls.appendChild(downBtn);
+    controls.appendChild(removeBtn);
+
     li.appendChild(label);
-    li.appendChild(removeBtn);
+    li.appendChild(controls);
     cmdSequenceEl.appendChild(li);
   });
 }
