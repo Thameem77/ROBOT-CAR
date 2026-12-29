@@ -1,4 +1,5 @@
 import { TRACK, CAR_CONFIG } from "./config.js";
+import { sfx } from "./audio.js";
 
 /**
  * Computes a point and tangent angle along the stadium track centerline
@@ -442,6 +443,7 @@ export class GameLoop {
           car.speed = dir * 180;
           this.state.trail.push({ x: car.x, y: car.y, life: 1.6 });
           this.triggerFeedback(dir > 0 ? "↑ FWD" : "↓ REV", dir > 0 ? "#2ec4b6" : "#f4a261");
+          sfx.playMove();
         } else {
           // Invalid collision — stop movement, clear queue, and trigger failure
           this.activeAction = null;
@@ -455,6 +457,7 @@ export class GameLoop {
           car.braking = true;
           car.speed = 0;
           this.triggerFeedback(hitObstacle ? "! HIT" : "! WALL", "#e63946", 0.7);
+          sfx.playCollision();
           this.onLevelFail({
             reason: hitObstacle ? "Obstacle Collision!" : "Track Boundary Hit!",
             message: hitObstacle
@@ -472,6 +475,7 @@ export class GameLoop {
         };
         car.steerAngle = cmd === "left" ? -0.45 : 0.45;
         this.triggerFeedback(cmd === "left" ? "↰ LEFT" : "↱ RIGHT", cmd === "left" ? "#a78bfa" : "#e63946");
+        sfx.playTurn();
       }
     }
 
@@ -536,6 +540,7 @@ export class GameLoop {
         this.state.nextCheckpoint += 1;
         this.state.score += 100;
         this.triggerFeedback(`✓ ${nextCp.label}`, "#2ec4b6", 0.85);
+        sfx.playCheckpoint();
       } else {
         // Warn if crossing finish line before clearing all checkpoints
         const fx = TRACK.centerX;
@@ -561,6 +566,7 @@ export class GameLoop {
         this.state.nextCheckpoint = 0;
         this.state.checkpoints.forEach((cp) => (cp.passed = false));
         this.triggerFeedback(`FINISH!`, "#2ec4b6", 1.2);
+        sfx.playVictory();
         this.onLevelComplete(this.state);
       }
     }

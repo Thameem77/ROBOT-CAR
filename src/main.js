@@ -1,10 +1,18 @@
 import { Renderer } from "./renderer.js";
 import { GameLoop } from "./gameLoop.js";
 import { SCREEN } from "./config.js";
+import { sfx } from "./audio.js";
 
 const canvas = document.getElementById("gameCanvas");
 const statRes = document.getElementById("stat-res");
 const statFps = document.getElementById("stat-fps");
+const btnMute = document.getElementById("btn-mute");
+btnMute.addEventListener("click", () => {
+  const muted = sfx.toggleMute();
+  btnMute.textContent = muted ? "🔇 Muted" : "🔊 Sound";
+  btnMute.classList.toggle("is-active", muted);
+});
+
 const btnMenu = document.getElementById("btn-menu");
 const btnPause = document.getElementById("btn-pause");
 const btnGrid = document.getElementById("btn-grid");
@@ -43,6 +51,9 @@ function startPrepTimer() {
     if (!menuOverlay.classList.contains("is-hidden") || loop.state.paused) return;
     prepRemaining -= 1;
     updatePrepTimerUI();
+    if (prepRemaining > 0 && prepRemaining <= 10) {
+      sfx.playTick(prepRemaining <= 5);
+    }
     if (prepRemaining <= 0) {
       stopPrepTimer();
       if (programSequence.length > 0) {
@@ -365,6 +376,7 @@ const btnFailRetry = document.getElementById("btn-fail-retry");
 const btnFailMenu = document.getElementById("btn-fail-menu");
 
 function showFailModal(title, message) {
+  sfx.playFail();
   failTitle.textContent = title;
   failMessage.textContent = message;
   failOverlay.classList.remove("is-hidden");
@@ -447,6 +459,7 @@ btnReset.addEventListener("click", () => loop.resetCar());
 cmdButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     if (programSequence.length >= 24) return;
+    sfx.playClick();
     saveHistory();
     programSequence.push(btn.dataset.cmd);
     renderSequence();
